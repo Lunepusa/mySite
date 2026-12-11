@@ -831,7 +831,6 @@ export const getTagsArray = (tagInput) => {
  * Clickable tag list with usage counts + lounge search links
  */
 export const ClickableTags = ({ tags = "", emptyText = "None set" }) => {
-  
   const tagArray = getTagsArray(tags);
   const [counts, setCounts] = useState({});
 
@@ -844,24 +843,38 @@ export const ClickableTags = ({ tags = "", emptyText = "None set" }) => {
   }
 
   return (
-    <div style={{ margin:"0%"}}>
-      {tagArray.map((tag, i) => (
-        <span key={tag} style={{padding:"0", margin:".5%", display:"inline-block"}}>
-          <small>
-          <a
-            href={`/lounge#${encodeURIComponent(tag)}`}
-            style={{
-              color: "#7abdff",
-              textDecoration: "none",   
-            }}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              window.location.href = `/lounge#${encodeURIComponent(tag)}`;
-            }}
-          >
-            {tag} ({counts[tag] || 0})
-          </a></small>
+    <div style={{ margin: 0, lineHeight: "1.1" }}>
+      {tagArray.map((tag) => (
+        <span
+          key={tag}
+          style={{
+            display: "inline-block",
+            margin: "2px",
+            padding: "1px 5px",
+            border: "1px dashed #7abdff",
+            borderRadius: "6px",
+            lineHeight: "1.1",
+            verticalAlign: "top",
+          }}
+        >
+          <small style={{ lineHeight: "1.1" }}>
+            <a
+              href={`/lounge#${encodeURIComponent(tag)}`}
+              style={{
+                color: "#7abdff",
+                textDecoration: "none",
+                height: "auto",
+                lineHeight: "1.1",
+              }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                window.location.href = `/lounge#${encodeURIComponent(tag)}`;
+              }}
+            >
+              {tag} ({counts[tag] || 0})
+            </a>
+          </small>
         </span>
       ))}
     </div>

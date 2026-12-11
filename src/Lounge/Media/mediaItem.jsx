@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth, R2_PUBLIC_URL } from "../../Profile/Auth.jsx";
 import { TagSelect, ClickableTags } from "../Tag/tags.jsx";
 import { getTagsArray } from "../Tag/getTagsArray.jsx";
@@ -10,9 +10,31 @@ export const MediaItem = ({
 }) => {
     const { hasAccessForDate } = useAuth();
     const [showTags, setShowTags] = useState(false);
+    const [alignRight, setAlignRight] = useState(false);
+    const popoverRef = useRef(null);
+    const buttonRef = useRef(null);
 
     const itemTags = getTagsArray(item.tags);
     const hasAccess = forceAccess || hasAccessForDate(item.date || "Unknown");
+
+    // Close on any click outside this popover/button (capture phase catches clicks even if another button stops propagation)
+    useEffect(() => {
+        if (!showTags) return;
+
+        const handleClickOutside = (e) => {
+            if (
+                popoverRef.current &&
+                !popoverRef.current.contains(e.target) &&
+                buttonRef.current &&
+                !buttonRef.current.contains(e.target)
+            ) {
+                setShowTags(false);
+            }
+        };
+
+        document.addEventListener("click", handleClickOutside, true);
+        return () => document.removeEventListener("click", handleClickOutside, true);
+    }, [showTags]);
 
     const thumbnail = item.isVideo 
         ? `${R2_PUBLIC_URL}/cdn-cgi/image/width=250,quality=80,format=auto/${item.key.replace(/\.[^/.]+$/, "")}_thumb.jpg`
@@ -88,49 +110,55 @@ export const MediaItem = ({
                     </div>
                 )}
 
-                {/* Corner pill only shows when NOT in multiSelectMode */}
+                {/* Corner pill to toggle tags */}
                 {!multiSelectMode && editingItem !== item.key && itemTags.length > 0 && (
                     <button
+                        ref={buttonRef}
                         type="button"
                         onClick={(e) => {
                             e.stopPropagation();
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setAlignRight(rect.left > window.innerWidth / 2);
                             setShowTags(prev => !prev);
                         }}
                         style={{
                             position: "absolute",
                             bottom: "4px",
                             right: "4px",
-                            background: showTags ? "#fff" : "rgba(0, 0, 0, 0.78)",
-                            color: showTags ? "#000" : "#fff",
-                            border: "1px dashed #ccc",
+                            background: showTags ? "#fff" : "rgba(0, 0, 0, 0.85)",
+                            color: showTags ? "#000" : "#7abdff",
+                            border: "1px dashed #fff",
                             borderRadius: "6px",
-                            padding: "1px 5px",
-                            fontSize: "0.7rem",
-                            lineHeight: 1.2,
+                            padding: "1px 6px",
+                            fontSize: "0.75rem",
+                            fontFamily: "inherit",
+                            lineHeight: "1.1",
                             cursor: "pointer",
                             zIndex: 2
                         }}
                     >
-                        {showTags ? "✕" : `Show ${itemTags.length} tags`}
+                        {showTags ? "X" : `Show ${itemTags.length} tags`}
                     </button>
                 )}
             </div>
 
-            {/* Floating tag popover only shows in normal browsing mode */}
+            {/* Dynamic-width floating tag popover */}
             {showTags && !multiSelectMode && editingItem !== item.key && (
                 <div
+                    ref={popoverRef}
                     onClick={(e) => e.stopPropagation()}
                     style={{
                         position: "absolute",
                         top: "100%",
-                        left: 0,
-                        marginTop: "4px",
-                        width: "210px",
-                        maxWidth: "85vw",
+                        ...(alignRight ? { right: 0 } : { left: 0 }),
+                        marginTop: "3px",
+                        width: "100%",
+                        boxSizing: "border-box",
                         background: "#111",
                         border: "1px dashed #fff",
                         borderRadius: "8px",
-                        padding: "6px",
+                        padding: "4px",
+                        lineHeight: "1.1",
                         textAlign: "left",
                         zIndex: 30,
                         boxShadow: "0 4px 12px rgba(0, 0, 0, 0.85)"

@@ -47,7 +47,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                         left: "2%",
                         top: "2%",
                         background: showTags ? "#fff" : "rgba(0, 0, 0, 0.8)",
-                        color: showTags ? "#000" : "#fff",
+                        color: showTags ? "#000" : "#7abdff",
                         border: "1px dashed #fff",
                         borderRadius: "8px",
                         padding: "4px 10px",
@@ -56,7 +56,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                         zIndex: 20
                     }}
                 >
-                    {showTags ? "Hide Tags ✕" : `Tags (${itemTags.length})`}
+                    {showTags ? "Hide Tags ✕" : `Show ${itemTags.length} tags`}
                 </button>
             )}
 
@@ -73,7 +73,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                         position: "absolute",
                         left: "2%",
                         top: "calc(2% + 40px)",
-                        maxWidth: "min(360px, 85vw)",
+                        maxWidth: "25vw",
                         maxHeight: "55dvh",
                         overflowY: "auto",
                         background: "rgba(17, 17, 17, 0.95)",
