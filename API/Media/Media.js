@@ -94,7 +94,7 @@ FROM media`;
     query += ` WHERE ` + whereConditions.join(" AND ");
   }
 
-  query += ` ORDER BY created_date DESC, id DESC LIMIT ? OFFSET ?`;
+  query += ` ORDER BY CAST(created_date AS INTEGER) DESC, object_key DESC LIMIT ? OFFSET ?`;
   binds.push(limit, offset);
 
   const mediaList = await db
