@@ -12,12 +12,12 @@ import {
   getSourceMedium,
   AnalyticsProvider,
   useAnalytics,
-} from "src/Utility/Utility.jsx";
+} from "./Utility/Utility.jsx";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import React, { useEffect } from "react";
-import Auth from "src/Profile/Auth.jsx";
-import AuthProvider from "src/Profile/Auth.jsx";
-import { useAuth, apiFetch } from "./Auth";
+import Auth from "./Profile/Auth.jsx";
+import AuthProvider from "./Profile/Auth.jsx";
+import { useAuth, apiFetch } from "./Profile/Auth.jsx";
 import Lounge from "./Lounge.jsx";
 import Profile from "./Profile.jsx";
 import ShareView from "./ShareView.jsx";

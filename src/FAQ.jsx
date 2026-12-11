@@ -2,8 +2,8 @@ import React, { StrictMode, usememo } from "react";
 import { createRoot } from "react-dom/client";
 import { reactDOM } from "react-dom";
 import "./styles.css";
-import Collapse from "src/Utility/Utility.jsx";
-import { LocalTimeSchedule } from "src/Utility/Utility.jsx";
+import Collapse from "./Utility/Utility.jsx";
+import { LocalTimeSchedule } from "./Utility/Utility.jsx";
 
 export function LoveandLimits() {
   return (

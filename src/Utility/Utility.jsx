@@ -7,9 +7,9 @@ import React, {
   useMemo,
 } from "react";
 import { useLocation } from "react-router-dom";
-import "./styles.css";
-import { useAuth, apiFetch, Login } from "src/Profile/Auth.jsx";
-import { PaymentChecker } from "src/Profile/Profile.jsx";
+import "../styles.css";
+import { useAuth, apiFetch, Login } from "../Profile/Auth.jsx";
+import { PaymentChecker } from "../Profile/Profile.jsx";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Collapsible section component (accordion-style)

@@ -1,9 +1,9 @@
 
 import React from 'react';
-import { useAuth, R2_PUBLIC_URL } from "src/Profile/Auth.jsx";
-import { TagSelect, ClickableTags } from "src/Lounge/Tag/tags.jsx";
-import Collapse from "src/Utility/Utility.jsx";
-import { getTagsArray } from "src/Lounge/Tag/getTagsArray.jsx";
+import { useAuth, R2_PUBLIC_URL } from "../../Profile/Auth.jsx";
+import { TagSelect, ClickableTags } from "../Tag/tags.jsx";
+import Collapse from "../../Utility/Utility.jsx";
+import { getTagsArray } from "../Tag/getTagsArray.jsx";
 
 export const mediaItem = ({ 
     item, multiSelectMode, selectedItems, setSelectedItems, openFullscreen, 

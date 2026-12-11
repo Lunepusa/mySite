@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { apiFetch } from "src/Profile/Auth.jsx";
-import { TagSelect } from "src/Lounge/Tag/tags.jsx";
-import { getTagsArray } from "src/Lounge/Tag/getTagsArray.jsx"; 
+import { apiFetch } from "../../Profile/Auth.jsx";
+import { TagSelect } from "../Tag/tags.jsx";
+import { getTagsArray } from "../Tag/getTagsArray.jsx"; 
 
 // --- 1. Logic ---
 const calculateMultiCommonTags = (selectedItems, media) => {

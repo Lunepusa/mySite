@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
-import { apiFetch } from "src/Profile/Auth.jsx";
-import { searchTags } from "./Tags.jsx";
+import { apiFetch } from "../../Profile/Auth.jsx";
+import { searchTags } from "../Tag/tags.jsx";
 
 // --- 1. Logic (Sits outside component) ---
 const normalizeSearchInput = input => {
