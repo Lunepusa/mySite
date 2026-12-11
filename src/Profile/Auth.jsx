@@ -229,6 +229,13 @@ const AuthProvider = ({ children }) => {
         .filter(Boolean)
         .sort((a, b) => b.localeCompare(a)) // newest → oldest
     : [];
+    const hasAccessForDate = (dateString) => {
+    return Boolean(
+      isAdmin ||
+      isSubscriber ||
+      (unlockedDates && unlockedDates.includes(dateString))
+    );
+  };
 
   const value = {
     user,
@@ -238,6 +245,7 @@ const AuthProvider = ({ children }) => {
     isAdmin,
     unlockedDates,
     isSubscriber,
+    hasAccessForDate,
     walletBalance,           // formatted string "XX.XX"
     refreshUser,             // convenience alias for loadUser
     savedPairs,              // <-- 3. EXPORTED PROPERLY
