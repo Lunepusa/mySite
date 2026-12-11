@@ -16,7 +16,7 @@ import vidcallpreview from "./Images/Preview/vidcall.png";
 import sextpreview from "./Images/Preview/sext.jpg";
 import { SpendFromWallet } from "./Utility/Utility.jsx";
 import { useAuth, apiFetch, Login } from "./Profile/Auth.jsx";
-import { ClickableTags } from "./Tag/tags.jsx";
+import { ClickableTags } from "./Lounge/Tag/tags.jsx";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // 1. CONTROL PANEL (VARIABLES)
