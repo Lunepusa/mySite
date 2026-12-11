@@ -18,8 +18,8 @@ import React, { useEffect } from "react";
 import Auth from "./Profile/Auth.jsx";
 import AuthProvider from "./Profile/Auth.jsx";
 import { useAuth, apiFetch } from "./Profile/Auth.jsx";
-import Lounge from "./Lounge.jsx";
-import Profile from "./Profile.jsx";
+import Lounge from "./Lounge/Lounge.jsx";
+import Profile from "./Profile/Profile.jsx";
 import ShareView from "./ShareView.jsx";
 import ErrorUI from "./ErrorUI.jsx"
 
