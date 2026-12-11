@@ -112,6 +112,37 @@ const generateThumbnailBlob = async (videoFile) => {
   });
 };
 
+const getVideoDuration = (videoFile) => {
+  return new Promise((resolve) => {
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+
+    const videoUrl = URL.createObjectURL(videoFile);
+
+    const cleanup = () => {
+      video.onloadedmetadata = null;
+      video.onerror = null;
+      video.src = "";
+      URL.revokeObjectURL(videoUrl);
+    };
+
+    video.onloadedmetadata = () => {
+      const duration = isFinite(video.duration) ? Math.round(video.duration) : 0;
+      cleanup();
+      resolve(duration);
+    };
+
+    video.onerror = () => {
+      cleanup();
+      resolve(0);
+    };
+
+    video.src = videoUrl;
+  });
+};
+
 const Upload = () => {
   const { user } = useAuth();
   const [files, setFiles] = useState([]);
@@ -252,39 +283,41 @@ const handleDrop = (e) => {
           };
 
           xhr.onload = async () => {
-            if (xhr.status === 200) {
-              setProgress((prev) => ({ ...prev, [file.name]: 100 }));
-              try {
-                const safeTag = Array.isArray(initialTag)
-  ? initialTag.join(",")
-  : typeof initialTag === "string"
-    ? initialTag
-    : initialTag?.name || String(initialTag || "");
+  if (xhr.status === 200) {
+    setProgress((prev) => ({ ...prev, [file.name]: 100 }));
+    try {
+      const safeTag = Array.isArray(initialTag)
+        ? initialTag.join(",")
+        : typeof initialTag === "string"
+          ? initialTag
+          : initialTag?.name || String(initialTag || "");
 
-                await apiFetch("/upload-complete", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    objectKey,
-                    fileType: file.type,
-                    initialTag: safeTag,
-                  }),
-                });
-                if (file.type.startsWith("video/")) {
-                  await generateThumbnailBlob(file);
-                }
-                resolve();
-              } catch (err) {
-                console.error(
-                  `Post-upload tasks failed for ${file.name}:`,
-                  err,
-                );
-                resolve();
-              }
-            } else {
-              reject(new Error(`Upload failed: ${xhr.status}`));
-            }
-          };
+      const isVideo = file.type.startsWith("video/");
+      const durationSeconds = isVideo ? await getVideoDuration(file) : null;
+
+      await apiFetch("/upload-complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          objectKey,
+          fileType: file.type,
+          initialTag: safeTag,
+          duration: durationSeconds,
+        }),
+      });
+
+      if (isVideo) {
+        await generateThumbnailBlob(file);
+      }
+      resolve();
+    } catch (err) {
+      console.error(`Post-upload tasks failed for ${file.name}:`, err);
+      resolve();
+    }
+  } else {
+    reject(new Error(`Upload failed: ${xhr.status}`));
+  }
+};
 
           xhr.onerror = () => reject(new Error("Network error"));
           xhr.send(file);

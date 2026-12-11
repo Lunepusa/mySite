@@ -12,7 +12,8 @@ const {
     addedTags = [],
     removedTags = [],
     newDate,
-    newCaption
+    newCaption,
+    duration,
   } = await request.json();
 
   // Tag update
@@ -56,6 +57,13 @@ const {
       }
     }
   }
+  if (typeof duration === "number" && duration > 0) {
+  for (const key of keys) {
+    await db
+      .prepare("UPDATE media SET duration = ? WHERE object_key = ?")
+      .bind(Math.round(duration), key)
+      .run();
+  }}
 
   // Date/time update
   if (newDate) { 

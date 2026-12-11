@@ -193,6 +193,10 @@ export const CANONICAL_TAGS = [
   "photo",
   "video",
   "hidden",
+  "under1min",
+  "1to5min",
+  '5to10min',
+  "over10min"
 ];
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -485,9 +489,38 @@ const SYNONYM_MAP = {
   remove: "delete",
   picture: "photo",
   pic: "photo",
-  clip: "video",
   vid: "video",
   hide: "hidden",
+
+  // Duration buckets
+  mini: "under1min",
+  teaser: "under1min",
+  preview: "under1min",
+  snippet: "under1min",
+  under1: "under1min",
+  "under 1 min": "under1min",
+
+  clip: "1to5min",
+  short:"1to5min",
+  "1-5": "1to5min",
+  "1-5min": "1to5min",
+  "1-5mins": "1to5min",
+  "1 to 5":"1to5min",
+
+  "5-10": "5to10min",
+  "5-10min": "5to10min",
+  "5 to 10": "5to10min",
+  scene: "5to10min",
+  medium: "5to10min",
+
+  long: "over10min",
+  full: "over10min",
+  fulllength: "over10min",
+  "full length": "over10min",
+  feature: "over10min",
+  "10min": "over10min",
+  over10: "over10min",
+  "over 10": "over10min",
 };
 
 // ──────────────────────────────────────────────────────────────────────────────
