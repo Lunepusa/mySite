@@ -26,7 +26,7 @@ try {
     if (!res.ok) {
       let workerPayload = { code: "UNKNOWN", debug: null };
       try {
-        workerPayload = await res.json(); 
+        workerPayload = await res.clone().json(); 
       } catch (e) {
         // Fallback just in case the worker crashes and sends text instead of JSON
       }
@@ -177,26 +177,29 @@ const AuthProvider = ({ children }) => {
         }
         setWalletBalance((balanceCents / 100).toFixed(2));
 
-        // <-- 2. ADDED FETCH LOGIC FOR SAVED PAIRS
-        try {
-          const pairsRes = await apiFetch("/get-payment-pairs");
-          const pairsData = await pairsRes.json();
-          setSavedPairs(pairsData.pairs || []);
-        } catch (e) {
-          console.error("Failed to load saved platforms:", e);
-          setSavedPairs([]);
+        let pairs = [];
+        if (
+          fetchedUser?.saved_payment_pairs &&
+          fetchedUser.saved_payment_pairs.trim() !== "[]"
+        ) {
+          try {
+            pairs = JSON.parse(fetchedUser.saved_payment_pairs);
+          } catch (e) {
+            console.error("Invalid saved_payment_pairs JSON:", e);
+            pairs = [];
+          }
         }
-
+        setSavedPairs(pairs);
       } else {
         setUser(null);
         setWalletBalance("0.00");
-        setSavedPairs([]); // Clear on logout
+        setSavedPairs([]);
       }
     } catch (err) {
       console.error("Failed to load user:", err);
       setUser(null);
       setWalletBalance("0.00");
-      setSavedPairs([]); // Clear on error
+      setSavedPairs([]);
     } finally {
       setLoading(false);
     }
