@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useAuth, apiFetch } from "../../Profile/Auth.jsx";
 import { searchTags, TagSelect } from "../Tag/tags.jsx";
+import * as TempModule from "../../temp.jsx";
+const TempAdminTools = TempModule.default || TempModule.TempAdminTools || (() => null);
 
 // ... (generateThumbnailBlob exactly the same) ...
 const generateThumbnailBlob = async (videoFile) => {
@@ -400,6 +402,7 @@ const handleDrop = (e) => {
           >
             Purge "delete"
           </button>
+          <TempAdminTools/>
           <div
             style={{
               border: "1px solid #ccc",
