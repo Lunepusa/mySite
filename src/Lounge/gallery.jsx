@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useAuth, apiFetch } from "../Profile/Auth.jsx";
-import { galleryHeader } from "src/Lounge/Media/galleryHeader.jsx";
-import { updateMedia } from "./Media/updateMedia.jsx";
-import { fullscreen } from "./Media/fullScreen.jsx";
-import { dayHeader } from "./Media/dayHeader.jsx";
-import { mediaItem } from "./Media/mediaItem.jsx";
+import { GalleryHeader } from "src/Lounge/Media/galleryHeader.jsx";
+import { UpdateMedia } from "./Media/updateMedia.jsx";
+import { Fullscreen } from "./Media/fullScreen.jsx";
+import { DayHeader } from "./Media/dayHeader.jsx";
+import { MediaItem } from "./Media/mediaItem.jsx";
 import { mediaGroups } from "./Media/mediaGroups.jsx"; 
 import { sortDates } from "./Media/sortDates.jsx";
 
@@ -111,7 +111,7 @@ const gallery = () => {
 
     return (
         <>
-            <galleryHeader 
+            <GalleryHeader 
                 searchInput={searchInput}
                 setSearchInput={setSearchInput}
                 activeSearchQuery={activeSearchQuery}
@@ -121,7 +121,7 @@ const gallery = () => {
             />
 
             {!!isAdmin && (
-                <updateMedia 
+                <UpdateMedia 
                     media={media}
                     setMedia={setMedia}
                     multiSelectMode={multiSelectMode}
@@ -132,7 +132,7 @@ const gallery = () => {
             )}
 
             {fullscreenItem && (
-                <fullscreen 
+                <Fullscreen 
                     item={fullscreenItem}
                     media={media}
                     closeFullscreen={closeFullscreen}
@@ -147,7 +147,7 @@ const gallery = () => {
                     return (
                         <div key={date} style={{ marginBottom: "5px", border: "1px dashed white", width: "fit-content", maxWidth: "90%" }}>
                             
-                            <dayHeader 
+                            <DayHeader 
                                 date={date} 
                                 items={items} 
                                 caption={items[0]?.caption} 
@@ -160,7 +160,7 @@ const gallery = () => {
                                     const getT = k => k.split("/").pop().split("_")[1]?.split(".")[0] || "0";
                                     return getT(b.key).localeCompare(getT(a.key));
                                 }).map(item => (
-                                    <mediaItem 
+                                    <MediaItem 
                                         key={item.key} 
                                         item={item}
                                         multiSelectMode={multiSelectMode}
