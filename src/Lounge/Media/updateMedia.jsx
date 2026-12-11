@@ -24,7 +24,7 @@ const calculateMultiCommonTags = (selectedItems, media) => {
 };
 
 // --- 2. UI Component ---
-export const updateMedia = ({ media, setMedia, multiSelectMode, setMultiSelectMode, selectedItems, setSelectedItems }) => {
+export const UpdateMedia = ({ media, setMedia, multiSelectMode, setMultiSelectMode, selectedItems, setSelectedItems }) => {
     
     const multiCommonTags = useMemo(() => calculateMultiCommonTags(selectedItems, media), [selectedItems.size, media]);
 

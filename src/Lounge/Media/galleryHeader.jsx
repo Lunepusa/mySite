@@ -27,7 +27,7 @@ const normalizeSearchInput = input => {
 };
 
 // --- 2. UI Component ---
-export const galleryHeader = ({
+export const GalleryHeader = ({
     searchInput,
     setSearchInput,
     activeSearchQuery,

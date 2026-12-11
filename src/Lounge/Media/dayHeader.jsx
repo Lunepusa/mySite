@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useAuth, apiFetch } from "src/Profile/Auth.jsx";
 
-export const dayHeader = ({ date, items, caption, media, setMedia }) => {
+export const DayHeader = ({ date, items, caption, media, setMedia }) => {
     const { isAdmin } = useAuth(); // Called locally!
     
     const [isEditing, setIsEditing] = useState(false);

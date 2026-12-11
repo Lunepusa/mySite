@@ -5,7 +5,7 @@ import { TagSelect, ClickableTags } from "../Tag/tags.jsx";
 import Collapse from "../../Utility/Utility.jsx";
 import { getTagsArray } from "../Tag/getTagsArray.jsx";
 
-export const mediaItem = ({ 
+export const MediaItem = ({ 
     item, multiSelectMode, selectedItems, setSelectedItems, openFullscreen, 
     editingItem, saveEdit, setEditingItem, tempTags, setTempTags 
 }) => {
