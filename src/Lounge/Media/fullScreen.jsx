@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { useAuth, apiFetch, R2_PUBLIC_URL } from "./Auth";
+import { useAuth, apiFetch, R2_PUBLIC_URL } from "src/Profile/Auth.jsx";
 
 export const fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => {
     // Context is called locally!
