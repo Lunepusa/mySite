@@ -89,7 +89,7 @@ export default {
         response = await handler(request, env);
       } 
       else if (url.pathname.startsWith('/share/')) {
-        response = await Share(request, env);
+        response = await share(request, env);
       } 
       else {
         response = new Response("Not found", { status: 404 });
