@@ -190,6 +190,7 @@ const handleDrop = (e) => {
     try {
       const processedFiles = files.map((file) => {
         const ext = file.name.split('.').pop().toLowerCase();
+        const isVideo = file.type.startsWith("video/") ||["mp4", "mov", "webm", "mkv"].includes(ext)
         const type = ext === 'mp4' ? 'video/mp4' : 'image/jpeg';
         const newName = file.name.startsWith("PXL_") ? file.name.substring(4) : file.name;
         
@@ -254,9 +255,11 @@ const handleDrop = (e) => {
             if (xhr.status === 200) {
               setProgress((prev) => ({ ...prev, [file.name]: 100 }));
               try {
-                const safeTag = typeof initialTag === 'string' 
-                  ? initialTag 
-                  : (Array.isArray(initialTag) ? initialTag[0] : initialTag?.name || String(initialTag));
+                const safeTag = Array.isArray(initialTag)
+  ? initialTag.join(",")
+  : typeof initialTag === "string"
+    ? initialTag
+    : initialTag?.name || String(initialTag || "");
 
                 await apiFetch("/upload-complete", {
                   method: "POST",
