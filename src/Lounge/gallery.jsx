@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { useAuth, apiFetch } from "../Profile/Auth.jsx";
 import { galleryHeader } from "src/Lounge/Media/galleryHeader.jsx";
 import { updateMedia } from "./Media/updateMedia.jsx";
-import { fullscreen } from "./Media/fullscreen.jsx";
+import { fullscreen } from "./Media/fullScreen.jsx";
 import { dayHeader } from "./Media/dayHeader.jsx";
 import { mediaItem } from "./Media/mediaItem.jsx";
 import { mediaGroups } from "./Media/mediaGroups.jsx"; 
