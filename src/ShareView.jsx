@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { useAuth, apiFetch, Login, R2_PUBLIC_URL} from "./Profile/Auth.jsx";
-import { ClickableTags } from "./Lounge/Tag/tags.jsx"; // assuming this is where ClickableTags lives
+import { useAuth, apiFetch, Login, R2_PUBLIC_URL } from "./Profile/Auth.jsx";
+import { ClickableTags } from "./Lounge/Tag/tags.jsx";
+import Collapse from "./Utility/Utility.jsx";
 
 const ShareView = () => {
   const { token } = useParams();
-      const { isSubscriber, isLoggedIn, isAdmin, user } = useAuth();
+  const { isLoggedIn, user } = useAuth();
 
   const [media, setMedia] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +18,6 @@ const ShareView = () => {
   const [sharedCaption, setSharedCaption] = useState("");
   const [sharedDate, setSharedDate] = useState("");
 
-
   useEffect(() => {
     const loadShared = async () => {
       try {
@@ -27,17 +27,16 @@ const ShareView = () => {
 
         const data = await res.json();
         const items = data.media || [];
-            if (data.date) {
-          setIsDateShare(true);}
+        if (data.date) {
+          setIsDateShare(true);
+        }
 
         setMedia(items);
 
-        // Set caption/date from first item (assuming all share same date)
         if (items.length > 0) {
           setSharedCaption(items[0].caption || "");
           setSharedDate(items[0].date || "Unknown");
         }
-
       } catch (err) {
         setError(err.message || "Failed to load shared content");
       } finally {
@@ -75,26 +74,27 @@ const ShareView = () => {
 
   return (
     <>
-    <div style={{ textAlign: "center", padding: "10px", marginBottom: "20px" }}>
-  {!user ? (
-    <div style={{ fontSize: "1.3em" }}>
-      Hope you enjoy! Log in below to permanently unlock this content through your{" "}
-      <a href="/Profile">profile!</a>
-      <Login />
-    </div>
-  ) : (
-    <div style={{ fontSize: "1em" }}>
-      Welcome back, <a href="/Profile">{user.username}!</a> Hope you enjoy!
-      {isDateShare && (
-        <div style={{ marginTop: "8px" }}>
-          This date has been saved to your permanently unlocked dates, which can be viewed in your 
-          <a href="/Profile#collapse-permanentlyunlockeddates"> profile!</a>
-        </div>
-      )}
-    </div>
-  )}
-</div>
-      {/* Full-screen modal (same as Gallery) */}
+      <div style={{ textAlign: "center", padding: "10px", marginBottom: "20px" }}>
+        {!user ? (
+          <div style={{ fontSize: "1.3em" }}>
+            Hope you enjoy! Log in below to permanently unlock this content through your{" "}
+            <a href="/Profile">profile!</a>
+            <Login />
+          </div>
+        ) : (
+          <div style={{ fontSize: "1em" }}>
+            Welcome back, <a href="/Profile">{user.username}!</a> Hope you enjoy!
+            {isDateShare && (
+              <div style={{ marginTop: "8px" }}>
+                This date has been saved to your permanently unlocked dates, which can be viewed in your{" "}
+                <a href="/Profile#collapse-permanentlyunlockeddates">profile!</a>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Full-screen modal */}
       {fullscreenItem && (
         <div
           style={{
@@ -167,7 +167,7 @@ const ShareView = () => {
             ) : (
               <img
                 src={`${R2_PUBLIC_URL}/${fullscreenItem.key}`}
-                alt=""
+                alt={fullscreenItem.caption || ""}
                 onContextMenu={(e) => e.preventDefault()}
                 style={{
                   maxWidth: "100%",
@@ -201,100 +201,86 @@ const ShareView = () => {
         </div>
       )}
 
-      {/* Main content — very similar to Gallery */}
-      <div style={{ padding: "2px", maxWidth: "90%", margin: "0 auto" }}>
-        {/* Shared caption/date at top (only once) */}
-        <h2 style={{ textAlign: "center" }}>
+      {/* Main content */}
+      <div style={{ padding: "2px", maxWidth: "90%", margin: "0 auto", textAlign: "center" }}>
+        <h2>
           {sharedCaption && `${sharedCaption} — `}
           {sharedDate}
         </h2>
 
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "10px" }}>
+        <div>
           {media.map((item) => {
+            const thumbnail = item.isVideo
+              ? `${R2_PUBLIC_URL}/cdn-cgi/image/width=250,quality=80,format=auto/${item.key.replace(/\.[^/.]+$/, "")}_thumb.jpg`
+              : `${R2_PUBLIC_URL}/cdn-cgi/image/width=250,quality=80,format=auto/${item.key}`;
 
             return (
               <div
                 key={item.key}
+                onContextMenu={(e) => e.preventDefault()}
                 style={{
                   display: "inline-block",
-                  height: "auto",
                   verticalAlign: "top",
-                  minWidth: "50px",
-                  width: "100px",
-                  maxWidth: "23vw",
                   margin: "0 3px 5px 3px",
                   cursor: "pointer",
                   position: "relative",
                 }}
-                onClick={() => openFullscreen(item)}
-                onContextMenu={(e) => e.preventDefault()}
               >
                 <div
                   style={{
-                    width: "95%",
-                    height: "auto",
                     display: "inline-block",
-                    alignItems: "center",
-                    justifyContent: "center",
+                    textAlign: "center",
+                    minHeight: "100px",
+                    height: "150px",
+                    maxHeight: "20dvh",
+                    width: "fit-content",
                     background: "#000",
                     borderRadius: "12px",
                     overflow: "hidden",
                     position: "relative",
                     border: "1px white solid",
                   }}
+                  onClick={() => openFullscreen(item)}
                 >
-                  {item.isVideo ? (
-                    <>
-                      <video
-                        src={`${R2_PUBLIC_URL}/${item.key}`}
-                        muted
-                        loop
-                        onContextMenu={(e) => e.preventDefault()}
-                        style={{
-                          maxHeight: "auto",
-                          width: "100%",
-                          objectFit: "contain",
-                        }}
-                      />
-                      <div
+                  <img
+                    src={thumbnail}
+                    alt={item.caption || ""}
+                    style={{ height: "100%", width: "auto", objectFit: "contain" }}
+                  />
+                  {item.isVideo && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "50%",
+                        left: "50%",
+                        transform: "translate(-50%, -50%)",
+                        background: "rgba(0,0,0,0.5)",
+                        borderRadius: "50%",
+                        height: "30%",
+                        width: "auto",
+                        aspectRatio: "1/1",
+                      }}
+                    >
+                      <span
                         style={{
                           position: "absolute",
                           top: "50%",
                           left: "50%",
                           transform: "translate(-50%, -50%)",
-                          background: "rgba(0,0,0,0.5)",
-                          borderRadius: "50%",
-                          width: "30%",
-                          height: "auto",
-                          aspectRatio: "1/1",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          pointerEvents: "none",
+                          color: "#fff",
                         }}
                       >
-                        <span style={{ color: "#fff", fontSize: "32px" }}>▶</span>
-                      </div>
-                    </>
-                  ) : (
-                    <img
-                      src={`${R2_PUBLIC_URL}/${item.key}`}
-                      alt=""
-                      onContextMenu={(e) => e.preventDefault()}
-                      style={{
-                        maxHeight: "auto",
-                        width: "100%",
-                        objectFit: "contain",
-                      }}
-                    />
+                        ▶
+                      </span>
+                    </div>
                   )}
                 </div>
 
-                {/* Clickable tags under each media */}
-                <div style={{ textAlign: "center" }}>
-                  <p style={{ fontSize: "0.5em", color: "#ccc", margin: "2px 0" }}>
-                    Tags: <ClickableTags tags={item.tags} />
-                  </p>
+                {/* Collapsible tags matching MediaItem */}
+                <div style={{ textAlign: "center", color: "#ccc" }}>
+                  <Collapse trigger={<p style={{ margin: "2px 0", cursor: "pointer" }}> Tags⏬</p>}>
+                    <ClickableTags tags={item.tags} className="small" />
+                  </Collapse>
                 </div>
               </div>
             );
