@@ -1,4 +1,4 @@
-import { getTagsArray } from "./getTagsArray";
+import { getTagsArray } from "src/Lounge/Tag/getTagsArray.jsx";
 
 export const mediaGroups = (media) => {
     const groupsObj = {};
