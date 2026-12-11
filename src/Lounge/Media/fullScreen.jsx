@@ -1,13 +1,15 @@
-
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth, apiFetch, R2_PUBLIC_URL } from "src/Profile/Auth.jsx";
+import { ClickableTags } from "src/Lounge/Tag/tags.jsx";
+import { getTagsArray } from "src/Lounge/Tag/getTagsArray.jsx";
 
 export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => {
-    // Context is called locally!
     const { isAdmin, user, hasAccessForDate } = useAuth();
+    const [showTags, setShowTags] = useState(false);
     
     const currentIndex = media.findIndex(m => m.key === item.key);
     const hasAccess = hasAccessForDate(item.date);
+    const itemTags = getTagsArray(item.tags);
 
     const handleMediaShareCopy = async (e) => {
         if (!isAdmin) return;
@@ -29,9 +31,64 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
 
     return (
         <div
-            style={{ position: "fixed", top: 0, left: 0, width: "100dvw", height: "100DVH", background: "rgba(0,0,0,0.95)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}
+            style={{ position: "fixed", top: 0, left: 0, width: "100dvw", height: "100dvh", background: "rgba(0,0,0,0.95)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}
             onClick={closeFullscreen}
         >
+            {/* Top-left tag toggle button */}
+            {itemTags.length > 0 && (
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setShowTags(prev => !prev);
+                    }}
+                    style={{
+                        position: "absolute",
+                        left: "2%",
+                        top: "2%",
+                        background: showTags ? "#fff" : "rgba(0, 0, 0, 0.8)",
+                        color: showTags ? "#000" : "#fff",
+                        border: "1px dashed #fff",
+                        borderRadius: "8px",
+                        padding: "4px 10px",
+                        fontSize: "0.95rem",
+                        cursor: "pointer",
+                        zIndex: 20
+                    }}
+                >
+                    {showTags ? "Hide Tags ✕" : `Tags (${itemTags.length})`}
+                </button>
+            )}
+
+            {/* Collapsible tag drawer */}
+            {showTags && itemTags.length > 0 && (
+                <div
+                    onClick={(e) => e.stopPropagation()}
+                    onClickCapture={(e) => {
+                        if (e.target.closest("a")) {
+                            closeFullscreen();
+                        }
+                    }}
+                    style={{
+                        position: "absolute",
+                        left: "2%",
+                        top: "calc(2% + 40px)",
+                        maxWidth: "min(360px, 85vw)",
+                        maxHeight: "55dvh",
+                        overflowY: "auto",
+                        background: "rgba(17, 17, 17, 0.95)",
+                        border: "1px dashed #fff",
+                        borderRadius: "8px",
+                        padding: "8px",
+                        textAlign: "left",
+                        zIndex: 20,
+                        boxShadow: "0 4px 16px rgba(0, 0, 0, 0.9)"
+                    }}
+                >
+                    <ClickableTags tags={item.tags} />
+                </div>
+            )}
+
             <div style={{ position: "absolute", right: "2%", top: "2%", fontSize: "3em", color: "#fff", cursor: "pointer", zIndex: "10" }} onClick={closeFullscreen}>
                 x
             </div>

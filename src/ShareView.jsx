@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useAuth, apiFetch, Login, R2_PUBLIC_URL } from "./Profile/Auth.jsx";
-import { ClickableTags } from "./Lounge/Tag/tags.jsx";
-import Collapse from "./Utility/Utility.jsx";
+import { MediaItem } from "./Lounge/Media/mediaItem.jsx";
 
 const ShareView = () => {
   const { token } = useParams();
@@ -14,7 +13,6 @@ const ShareView = () => {
   const [fullscreenItem, setFullscreenItem] = useState(null);
   const [isDateShare, setIsDateShare] = useState(false);
 
-  // Shared caption/date (taken from first item)
   const [sharedCaption, setSharedCaption] = useState("");
   const [sharedDate, setSharedDate] = useState("");
 
@@ -201,7 +199,7 @@ const ShareView = () => {
         </div>
       )}
 
-      {/* Main content */}
+      {/* Main content using the exact same MediaItem component as Gallery */}
       <div style={{ padding: "2px", maxWidth: "90%", margin: "0 auto", textAlign: "center" }}>
         <h2>
           {sharedCaption && `${sharedCaption} — `}
@@ -209,82 +207,14 @@ const ShareView = () => {
         </h2>
 
         <div>
-          {media.map((item) => {
-            const thumbnail = item.isVideo
-              ? `${R2_PUBLIC_URL}/cdn-cgi/image/width=250,quality=80,format=auto/${item.key.replace(/\.[^/.]+$/, "")}_thumb.jpg`
-              : `${R2_PUBLIC_URL}/cdn-cgi/image/width=250,quality=80,format=auto/${item.key}`;
-
-            return (
-              <div
-                key={item.key}
-                onContextMenu={(e) => e.preventDefault()}
-                style={{
-                  display: "inline-block",
-                  verticalAlign: "top",
-                  margin: "0 3px 5px 3px",
-                  cursor: "pointer",
-                  position: "relative",
-                }}
-              >
-                <div
-                  style={{
-                    display: "inline-block",
-                    textAlign: "center",
-                    minHeight: "100px",
-                    height: "150px",
-                    maxHeight: "20dvh",
-                    width: "fit-content",
-                    background: "#000",
-                    borderRadius: "12px",
-                    overflow: "hidden",
-                    position: "relative",
-                    border: "1px white solid",
-                  }}
-                  onClick={() => openFullscreen(item)}
-                >
-                  <img
-                    src={thumbnail}
-                    alt={item.caption || ""}
-                    style={{ height: "100%", width: "auto", objectFit: "contain" }}
-                  />
-                  {item.isVideo && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: "50%",
-                        left: "50%",
-                        transform: "translate(-50%, -50%)",
-                        background: "rgba(0,0,0,0.5)",
-                        borderRadius: "50%",
-                        height: "30%",
-                        width: "auto",
-                        aspectRatio: "1/1",
-                      }}
-                    >
-                      <span
-                        style={{
-                          position: "absolute",
-                          top: "50%",
-                          left: "50%",
-                          transform: "translate(-50%, -50%)",
-                          color: "#fff",
-                        }}
-                      >
-                        ▶
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Collapsible tags matching MediaItem */}
-                <div style={{ textAlign: "center", color: "#ccc" }}>
-                  <Collapse trigger={<p style={{ margin: "2px 0", cursor: "pointer" }}> Tags⏬</p>}>
-                    <ClickableTags tags={item.tags} className="small" />
-                  </Collapse>
-                </div>
-              </div>
-            );
-          })}
+          {media.map((item) => (
+            <MediaItem
+              key={item.key}
+              item={item}
+              openFullscreen={openFullscreen}
+              forceAccess={true}
+            />
+          ))}
         </div>
       </div>
     </>
