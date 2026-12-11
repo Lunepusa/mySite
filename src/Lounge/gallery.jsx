@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useAuth, apiFetch } from "../Profile/Auth.jsx";
-import { galleryHeader } from "./Lounge/Media/galleryHeader.jsx";
-import { updateMedia } from "./Lounge/Media/updateMedia.jsx";
-import { fullscreen } from "./Lounge/Media/fullscreen.jsx";
-import { dayHeader } from "./Lounge/Media/dayHeader.jsx";
-import { mediaItem } from "./Lounge/Media/mediaItem.jsx";
-import { mediaGroups } from "./Lounge/Media/mediaGroups.jsx"; 
-import { sortDates } from "./Lounge/Media/sortDates.jsx";
+import { galleryHeader } from "src/Lounge/Media/galleryHeader.jsx";
+import { updateMedia } from "./Media/updateMedia.jsx";
+import { fullscreen } from "./Media/fullscreen.jsx";
+import { dayHeader } from "./Media/dayHeader.jsx";
+import { mediaItem } from "./Media/mediaItem.jsx";
+import { mediaGroups } from "./Media/mediaGroups.jsx"; 
+import { sortDates } from "./Media/sortDates.jsx";
 
 const gallery = () => {
     // Gallery.jsx now only needs isAdmin to decide whether to show the Admin bar!
