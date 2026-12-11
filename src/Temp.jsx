@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { apiFetch, R2_PUBLIC_URL } from "./Profile/Auth.jsx";
+import { apiFetch, R2_PUBLIC_URL } from "src/Profile/Profile.jsx";
 
 // Built-in fallback: stays active if you comment out the temporary block below
 let TempAdminTools = () => null;

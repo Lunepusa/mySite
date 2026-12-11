@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useAuth, apiFetch } from "../../Profile/Auth.jsx";
 import { searchTags, TagSelect } from "../Tag/tags.jsx";
-import * as TempModule from "../../temp.jsx";
+import * as TempModule from "src/Temp.jsx";
 const TempAdminTools = TempModule.default || TempModule.TempAdminTools || (() => null);
 
 // ... (generateThumbnailBlob exactly the same) ...
