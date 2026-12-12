@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth, R2_PUBLIC_URL } from "../../Profile/Auth.jsx";
 import { TagSelect, ClickableTags } from "../Tag/tags.jsx";
 import { getTagsArray } from "../Tag/getTagsArray.jsx";
+import { TagSuggester } from "../Tag/TagSuggester.jsx";
 
 export const MediaItem = ({ 
     item, multiSelectMode = false, selectedItems, setSelectedItems, openFullscreen, 
@@ -165,6 +166,7 @@ export const MediaItem = ({
                     }}
                 >
                     <ClickableTags tags={item.tags} />
+                    <TagSuggester objectKey={item.key} />
                 </div>
             )}
 

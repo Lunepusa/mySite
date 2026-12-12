@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useAuth, apiFetch, Login} from "./Auth.jsx";
 import Collapse from "../Utility/Utility.jsx";
 import { TagSelect, searchTags, getTagsArray, ClickableTags } from "../Lounge/Tag/tags.jsx";
+import { TagSuggestionReview } from "../Lounge/Tag/TagSuggestionReview.jsx";
 
 
 export const PaymentChecker = () => {
@@ -606,6 +607,9 @@ const ClickableDates = ({ dates }) => {
 
             {user?.username === "lunepusa" && (
         <div style={{ marginTop: "1%" }}>
+          <Collapse trigger={<h2>Tag Suggestions (Admin Only)</h2>}>
+            <TagSuggestionReview />
+          </Collapse>
           <Collapse trigger={<h2>User Management (Admin Only)</h2>}>
             {usersLoading ? (
               <p>Loading users...</p>

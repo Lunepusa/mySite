@@ -29,6 +29,9 @@ import { share } from "./Media/Share.js"; // Dynamic route
 import { tagStats } from "./Media/TagStats.js";
 import { uploadBatch } from "./Media/UploadBatch.js";
 import { uploadComplete } from "./Media/UploadComplete.js";
+import { getTagSuggestions } from "./Media/GetTagSuggestions.js";
+import { reviewTagSuggestion } from "./Media/ReviewTagSuggestion.js";
+import { suggestTags } from "./Media/SuggestTags.js"
 
 // Root
 
@@ -67,6 +70,9 @@ const staticRoutes = {
   '/spend-wallet': spendWallet,
   '/tag-prefs': tagPrefs,
   '/tag-stats': tagStats,
+  '/get-tag-suggestions': getTagSuggestions,
+  '/review-tag-suggestion': reviewTagSuggestion,
+  '/suggest-tags': suggestTags,
   '/test-gmail-token': testGmailToken,
     '/admin-update-user': updateUser,
   '/upload-batch': uploadBatch,

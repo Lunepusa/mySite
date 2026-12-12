@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth, apiFetch, R2_PUBLIC_URL } from "src/Profile/Auth.jsx";
 import { ClickableTags } from "src/Lounge/Tag/tags.jsx";
 import { getTagsArray } from "src/Lounge/Tag/getTagsArray.jsx";
+import { TagSuggester } from "src/Lounge/Tag/TagSuggester.jsx";
 
 export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => {
     const { isAdmin, user, hasAccessForDate } = useAuth();
@@ -86,6 +87,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                     }}
                 >
                     <ClickableTags tags={item.tags} />
+                    <TagSuggester objectKey={item.key} />
                 </div>
             )}
 
