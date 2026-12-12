@@ -136,6 +136,8 @@ export const CANONICAL_TAGS = [
   "femdom",
   "maledom",
   "switch",
+  "food",
+  "messy",
 
   // Taboo
   "taboo",
@@ -397,6 +399,9 @@ const SYNONYM_MAP = {
   spank: "spanking",
   paddling: "spanking",
   impact: "spanking",
+  sploshing:"food",
+  WAM:"messy",
+  sitophilia:"food"
 
   // Taboo
   "taboo play": "taboo",
