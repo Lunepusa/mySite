@@ -154,7 +154,7 @@ export const MediaItem = ({
                         ...(alignRight ? { right: 0 } : { left: 0 }),
                         marginTop: "3px",
                         width: "100%",
-                        MinWidth: "min-content"
+                        MinWidth: "min-content",
                         boxSizing: "border-box",
                         background: "#111",
                         border: "1px dashed #fff",

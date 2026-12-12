@@ -75,7 +75,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                         left: "2%",
                         top: "calc(2% + 40px)",
                         maxWidth: "25vw",
-                        MinWidth: "min-content"
+                        MinWidth: "min-content",
                         maxHeight: "55dvh",
                         overflowY: "auto",
                         background: "rgba(17, 17, 17, 0.95)",
