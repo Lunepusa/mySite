@@ -401,7 +401,7 @@ const SYNONYM_MAP = {
   impact: "spanking",
   sploshing:"food",
   WAM:"messy",
-  sitophilia:"food"
+  sitophilia:"food",
 
   // Taboo
   "taboo play": "taboo",
