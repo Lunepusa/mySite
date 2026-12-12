@@ -30,7 +30,7 @@ import { tagStats } from "./Media/TagStats.js";
 import { uploadBatch } from "./Media/UploadBatch.js";
 import { uploadComplete } from "./Media/UploadComplete.js";
 import { getTagSuggestions } from "./Media/GetTagSuggestions.js";
-import { reviewTagSuggestion } from "./Media/ReviewTagSuggestion.js";
+import { reviewTagSuggestion } from "./Media/ReviewTagSuggestions.js";
 import { suggestTags } from "./Media/SuggestTags.js"
 
 // Root
