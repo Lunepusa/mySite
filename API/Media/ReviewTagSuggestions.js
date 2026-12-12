@@ -20,12 +20,13 @@ export async function reviewTagSuggestion(request, env) {
   }
 
   const parsedReward = Number(rewardAmount);
-  const payout =
+  const payoutDollars =
     Number.isFinite(parsedReward) && parsedReward >= 0
       ? Math.round(parsedReward * 100) / 100
       : DEFAULT_TAG_REWARD;
+  const payoutCents = Math.round(payoutDollars * 100);
 
-  let totalCredited = 0;
+  let totalCreditedCents = 0;
 
   for (const id of ids) {
     const row = await db
@@ -78,15 +79,33 @@ export async function reviewTagSuggestion(request, env) {
         .bind(row.object_key, row.tag)
         .run();
 
-      // Add reward to the logged-in user's wallet
-      if (row.user_id && payout > 0) {
+      // Add reward cents to the user's JSON wallet (matching checkPayment format)
+      if (row.user_id && payoutCents > 0) {
+        const targetUser = await db
+          .prepare("SELECT wallet FROM users WHERE id = ?")
+          .bind(row.user_id)
+          .first();
+
+        let walletData = { balance: 0 };
+        if (targetUser?.wallet && targetUser.wallet.trim() !== "[]") {
+          try {
+            const parsed = JSON.parse(targetUser.wallet);
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              walletData = parsed;
+            }
+          } catch (e) {
+            console.error("Invalid wallet JSON:", e);
+          }
+        }
+
+        walletData.balance = (walletData.balance || 0) + payoutCents;
+
         await db
-          .prepare(
-            "UPDATE users SET wallet = ROUND(COALESCE(wallet, 0) + ?, 2) WHERE id = ?"
-          )
-          .bind(payout, row.user_id)
+          .prepare("UPDATE users SET wallet = ? WHERE id = ?")
+          .bind(JSON.stringify(walletData), row.user_id)
           .run();
-        totalCredited = Math.round((totalCredited + payout) * 100) / 100;
+
+        totalCreditedCents += payoutCents;
       }
     } else {
       await db
@@ -98,5 +117,8 @@ export async function reviewTagSuggestion(request, env) {
     }
   }
 
-  return Response.json({ success: true, totalCredited });
+  return Response.json({
+    success: true,
+    totalCredited: Number((totalCreditedCents / 100).toFixed(2)),
+  });
 }
