@@ -29,7 +29,7 @@ export function QuickMenu() {
       {/* ITEM 1: CUSTOMS */}
       <div style={{ border: "1px dashed white", padding: "1%", width: "98%", display: "block", marginBottom: "2%" }}>
         <img
-          style={{ width: "30%", height: "auto", display: "inline-block", verticalAlign: "top" }}
+          style={{ width: "auto", height: "30vh", display: "inline-block", verticalAlign: "top" }}
           src={customvidpreview}
           alt="Customs Preview"
         />
@@ -73,14 +73,14 @@ export function QuickMenu() {
         <img
           src={dmpreview}
           alt="Ratings Preview"
-          style={{ width: "30%", height: "auto", display: "inline-block", verticalAlign: "top" }}
+          style={{ width: "auto", height: "30vh", display: "inline-block", verticalAlign: "top" }}
         />
       </div>
 
       {/* ITEM 3: LIVE */}
       <div style={{ border: "1px dashed white", padding: "1%", width: "98%", display: "block" }}>
         <img
-          style={{ width: "30%", height: "auto", display: "inline-block", verticalAlign: "top" }}
+          style={{ width: "auto", height: "30vh", display: "inline-block", verticalAlign: "top" }}
           src={vidratepreview}
           alt="Live Preview"
         />
@@ -100,17 +100,6 @@ export function QuickMenu() {
 
       {/* ITEM 3: IRL */}
       <div style={{ border: "1px dashed white", padding: "1%", width: "98%", display: "block" }}>
-       <Collapse    trigger={
-      <div style={{ width: "100%", display: "block" }}>
-        <h3 style={{ textAlign: "left", width: "40%", display: "inline-block", margin: "0%", verticalAlign: "top" }}>
-          Calgary Meets
-        </h3>
-        <h4 style={{ textAlign: "right", width: "58%", display: "inline-block", margin: "0%", verticalAlign: "top" }}>
-          $400 first hr +$200 each hr after
-        </h4>
-      </div>
-    }
-  >
     <div style={{ width: "68%", margin: "0%", padding: "0%", display: "inline-block", verticalAlign: "top" }}>
       <header-div style={{ display: "block", width: "100%" }}>
         <h3 style={{ textAlign: "left", width: "45%", display: "inline-block", margin: "0%", verticalAlign: "top" }}>
@@ -132,7 +121,7 @@ export function QuickMenu() {
       </a>
     </div>
     <img
-      style={{ width: "30%", height: "auto", display: "inline-block", verticalAlign: "top", marginLeft: "2%" }}
+      style={{ width: "auto", height: "30vh", display: "inline-block", verticalAlign: "top", marginLeft: "2%" }}
       src={meetspreview}
       alt="Calgary Meets Preview"
     />
