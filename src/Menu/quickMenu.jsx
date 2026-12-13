@@ -103,22 +103,22 @@ export function QuickMenu() {
     <div style={{ width: "68%", margin: "0%", padding: "0%", display: "inline-block", verticalAlign: "top" }}>
       <header-div style={{ display: "block", width: "100%" }}>
         <h3 style={{ textAlign: "left", width: "45%", display: "inline-block", margin: "0%", verticalAlign: "top" }}>
-          Calgary Meets in Thorncliffe
+          Calgary Meets
         </h3>
         <h4 style={{ textAlign: "right", width: "53%", display: "inline-block", margin: "0%", verticalAlign: "top" }}>
           $400 for the first hour, $200 for each hour after that
         </h4>
       </header-div>
-      <p style={{ margin: "0%", paddingTop: "1%", whiteSpace: "pre-line" }}>
-        {BLURBS.MEETS}
-      </p>
       <a
         href="https://tryst.link/escort/lunepusa"
         target="_blank"
-        style={{ marginTop: "1%" }}
       >
         Full Details on Tryst
       </a>
+      <p style={{ margin: "0%", paddingTop: "1%", whiteSpace: "pre-line" }}>
+        {BLURBS.MEETS}
+      </p>
+      
     </div>
     <img
       style={{ width: "auto", height: "30vh", display: "inline-block", verticalAlign: "top", marginLeft: "2%" }}
