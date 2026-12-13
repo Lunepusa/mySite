@@ -35,10 +35,10 @@ export function QuickMenu() {
         />
         <div style={{ margin: "0%", padding: "0%", width: "68%", display: "inline-block", verticalAlign: "top" }}>
           <header-div style={{ display: "block", width: "100%" }}>
-            <h3 style={{ textAlign: "left", width: "30%", display: "inline-block", margin: "0%", verticalAlign: "top" }}>
+            <h3 style={{ textAlign: "left", width: "25%", display: "inline-block", margin: "0%", verticalAlign: "top" }}>
               Customs
             </h3>
-            <h4 style={{ textAlign: "right", width: "65%", display: "inline-block", margin: "0%", verticalAlign: "top" }}>
+            <h4 style={{ textAlign: "right", width: "70%", display: "inline-block", margin: "0%", verticalAlign: "top" }}>
               pics:${picMin} - ${picMax}+ ({QTY.PHOTO_MIN}-{QTY.PHOTO_MAX} pics)
               <br /> vids: ${vidMin} - ${vidMax}+ ({QTY.VIDEO_MIN}-{QTY.VIDEO_MAX} mins )
             </h4>
@@ -125,7 +125,6 @@ export function QuickMenu() {
       src={meetspreview}
       alt="Calgary Meets Preview"
     />
-  </Collapse>
 </div>
     </section>
   );
