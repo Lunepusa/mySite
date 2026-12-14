@@ -1,4 +1,4 @@
-import { Copylink } from "./Copylink.js";
+import { Copylink } from "./Copylink.jsx";
 
 export const handlerightclick = (id, location, event) => {
   if (id) {
