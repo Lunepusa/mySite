@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { convertMdtToLocalTime } from "./convertMdtToLocalTime.jsx";
+import { convertMdtToLocalTime } from "./ConvertMdtToLocalTime.jsx";
 
 function isWithinRange(time, startHour, endHour, isOvernight) {
   const hour = time.getHours();

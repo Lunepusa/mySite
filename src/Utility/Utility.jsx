@@ -12,7 +12,7 @@ export { useFirstVisit } from "src/Utility/analytics/useFirstVisit.jsx";
 export {
   convertMdtToLocalTime,
   convertAlbertaToLocalTime,
-} from "src/Utility/time/convertMdtToLocalTime.jsx";
+} from "src/Utility/time/ConvertMdtToLocalTime.jsx";
 export { LocalTimeSchedule } from "src/Utility/time/LocalTimeSchedule.jsx";
 
 // UI & Helpers
