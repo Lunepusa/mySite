@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import "../styles.css";
 import { useAnalytics } from "src/Utility/analytics/AnalyticsProvider.jsx";
-import { trackOnClick } from "./analytics/trackOnClick.js";
-import { handlerightclick } from "./handlerightclick.js";
+import { trackOnClick } from "./analytics/trackOnClick.jsx";
+import { handlerightclick } from "./handlerightclick.jsx";
 
 export function Collapse({ trigger, children }) {
   const [isCollapsed, setIsCollapsed] = useState(true);

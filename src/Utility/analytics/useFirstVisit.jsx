@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useAnalytics } from "./AnalyticsProvider.jsx";
-import { trackOnClick } from "./trackOnClick.js";
+import { trackOnClick } from "./trackOnClick.jsx";
 
 export const useFirstVisit = () => {
   const [showConfirmation, setShowConfirmation] = useState(false);
