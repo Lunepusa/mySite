@@ -5,6 +5,7 @@ import About from "./FAQ.jsx";
 import Shh from "./shh.jsx";
 import WIP from "./WIP.jsx";
 import Mailing, { MailingFooter } from "./Mailing.jsx";
+import TagList from "./Lounge/Tag/TagList.jsx";
 import { useFirstVisit } from "src/Utility/analytics/useFirstVisit.jsx";
 import ConfirmationBox from "src/Utility/ConfirmationBox.jsx";
 import { trackEvent } from "src/Utility/analytics/trackEvent.jsx";
@@ -104,6 +105,7 @@ export default function App() {
           <Route path="/WIP" element={<WIP />} />
           <Route path="/Profile" element={<Profile />} />
           <Route path="/share/:token" element={<ShareView />} />
+          <Route path="/tags" element={<TagList />} />
           <Route path="*" element={<SmartSearchRedirector />} />
           <Route path="/shh" element={<Shh />} />
         </Routes>

@@ -111,12 +111,14 @@ export const GalleryHeader = ({
             <button onClick={handleClearSearch} style={{ marginLeft: "2px", padding: "1px 3px" }}>
               Clear
             </button>
-            <p style={{ fontSize: ".8em", margin: "5px 0" }}>
-              Like a particular tag, or want to hide anything with a particular tag? You can add them to your{" "}
-              <a href="/Profile#collapse-favoritemutedtags">favorites or mute lists!</a>
-            </p>
+            
           </>
         )}
+        <p style={{ fontSize: ".8em", margin: "5px 0" }}>
+              Like a particular tag, or want to hide anything with a particular tag? You can add them to your{" "}
+              <a href="/Profile#collapse-favoritemutedtags">favorites or mute lists!</a>
+              or view all tags <a href="/tags">here!</a>
+            </p>
       </div>
 
       {/* Sort Order Selector */}

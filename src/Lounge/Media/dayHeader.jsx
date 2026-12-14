@@ -88,8 +88,6 @@ export const DayHeader = ({ date, items, caption, media, setMedia }) => {
 
             <h4 style={{ textAlign: "center", fontSize: ".8em", verticalAlign: "baseline" }}>
                 {date}
-                {videoCount > 0 && ` — v${videoCount}`}
-                {photoCount > 0 && ` p${photoCount}`}
             </h4>
         </>
     );
