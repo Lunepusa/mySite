@@ -1,5 +1,5 @@
-import { getSourceMedium } from "./getSourceMedium.js";
-import { trackEvent } from "./trackEvent.js";
+import { getSourceMedium } from "./getSourceMedium.jsx";
+import { trackEvent } from "./trackEvent.jsx";
 
 export const trackOnClick = (
   search,
