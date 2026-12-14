@@ -1,535 +1,245 @@
 // ./Tags.jsx
 
 import React, { useState, useEffect } from "react";
-import { apiFetch } from "../../Profile/Auth.jsx"
+import { apiFetch } from "../../Profile/Auth.jsx";
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Canonical / preferred tag names — all incoming tags should normalize to these
+// Category display order (used by TagList's "By Category" view)
 // ──────────────────────────────────────────────────────────────────────────────
-export const CANONICAL_TAGS = [
-  // Body Parts
-  "full_body",
-  "pussy",
-  "booty",
-  "asshole",
-  "tits",
-  "cleavage",
-  "tongue",
-  "feet",
-  "hips",
-  "belly",
-  "painted_nails",
-  "lipstick",
-  "bush",
-  "trimmed",
-  "shaved",
-  "face",
-  "eyes",
-  "arms",
-  "legs",
-  "hands",
-  "back",
-  "thighs",
-  "neck",
-  "shoulders",
-
-  // Clothing
-  "lingerie",
-  "maid",
-  "hucow",
-  "babydoll",
-  "2_piece_set",
-  "nylons",
-  "thigh_highs",
-  "fishnets",
-  "heels",
-  "gloves",
-  "robe",
-  "office",
-  "sundress",
-  "mini_skirt",
-  "body_jewelry",
-  "nude",
-  "corset",
-  "garter",
-  "bodysuit",
-  "swimsuit",
-  "latex",
-  "leather",
-  "Wet_look",
-  "uniform",
-  "cosplay_outfit",
-
-  // Toys
-  "toys",
-  "dildo",
-  "vibrator",
-  "realistic_dildo",
-  "squirting_dildo",
-  "large_dildo",
-  "lovense",
-  "nipple_clamps",
-  "suction_toy",
-  "bullet_vibrator",
-  "egg_vibrator",
-  "butt_plug",
-  "anal_beads",
-  "cock_ring",
-  "fleshlight",
-  "strap-on",
-  "sybian",
-  "hitachi_wand",
-  "prostate_massager",
-
-  // Positions
-  "riding",
-  "doggy_style",
-  "missionary",
-  "mating_press",
-  "standing",
-  "kneeling",
-  "seated_lean",
-  "double_penetration_ass_and_pussy",
-  "double_penetration_2_in_one",
-  "spitroast",
-  "69",
-  "from_below",
-  "close_up",
-  "top_down",
-
-  // Actions
-  "vaginal_penetration",
-  "anal_penetration",
-  "masturbation",
-  "tit_job",
-  "shimmy",
-  "twerk",
-  "dance",
-  "blowjob",
-  "orgasm",
-  "ramble",
-  "pole_dance",
-  "bondage",
-  "rope",
-  "cuffs",
-  "chains",
-  "gag",
-  "blindfold",
-  "piss",
-  "piss_drinking",
-  "dirty_talk",
-  "spanking",
-  "fingering",
-  "handjob",
-  "footjob",
-  "rimming",
-  "creampie",
-  "cumshot",
-  "squirting",
-  "edging",
-  "tease",
-  "striptease",
-  "humiliation",
-  "degradation",
-  "cuckold",
-  "bdsm",
-  "femdom",
-  "maledom",
-  "switch",
-  "food",
-  "messy",
-
-  // Taboo
-  "taboo",
-  "scat",
-  "cnc",
-  "dubcon",
-  "race_play",
-  "bnwo",
-  "age_play",
-  "blackmail_fetish",
-  "blood",
-  "breathplay",
-  "hypno",
-  "somno",
-  "fantasy_dildo",
-  "knotted_dildo",
-  "tentacle",
-  "werewolf",
-
-  // Participants
-  "lunepusa_f",
-  "katya_luv_tf",
-  "lilytheelf_tf",
-  "solo",
-  "threesome",
-  "duo",
-  "group",
-  "orgy",
-  "gangbang",
-  "lesbian",
-  "gay",
-  "straight",
-  "bisexual",
-  "trans",
-  "cis",
-
-  // Roleplay
-  "roleplay",
-  "mommy",
-  "nurse",
-  "nun",
-  "slave",
-  "pet",
-  "master",
-  "cosplay",
-  "teacher",
-  "student",
-  "police",
-  "prisoner",
-  "vampire",
-  "succubus",
-  "cheating",
-
-  // other / meta
-  "delete",
-  "photo",
-  "video",
-  "hidden",
-  "under1min",
-  "1to5min",
-  '5to10min',
-  "over10min"
+export const CATEGORY_ORDER = [
+  "Body Parts",
+  "Clothing",
+  "Toys",
+  "Positions",
+  "Actions",
+  "Taboo",
+  "Participants",
+  "Roleplay",
+  "Other / Meta",
 ];
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Synonym → canonical mapping (used for normalization and search suggestions)
-// This is the complete map from your original document
+// Master tag table — one line per tag
+// menuType: null | "standard" | "prep" (ready for future Menu.jsx integration)
 // ──────────────────────────────────────────────────────────────────────────────
-export const SYNONYM_MAP = {
+export const TAGS = [
   // Body Parts
-  "whole body": "full_body",
-  "entire body": "full_body",
-  vagina: "pussy",
-  cunt: "pussy",
-  vulva: "pussy",
-  labia: "pussy",
-  clit: "pussy",
-  ass: "booty",
-  butt: "booty",
-  rear: "booty",
-  bottom: "booty",
-  cheeks: "booty",
-  anus: "asshole",
-  anal: "asshole",
-  butthole: "asshole",
-  breasts: "tits",
-  boobs: "tits",
-  chest: "tits",
-  titties: "tits",
-  bosom: "cleavage",
-  "cleavage line": "cleavage",
-  mouth: "tongue",
-  oral: "tongue",
-  "tongue out": "tongue",
-  soles: "feet",
-  toes: "feet",
-  foot: "feet",
-  pelvis: "hips",
-  waist: "hips",
-  thighs: "hips",
-  stomach: "belly",
-  abdomen: "belly",
-  navel: "belly",
-  manicure: "painted_nails",
-  "nail polish": "painted_nails",
-  fingernails: "painted_nails",
-  pedicure: "painted_nails",
-  "lip makeup": "lipstick",
-  lips: "lipstick",
-  "red lip": "lipstick",
-  "unshaved pussy": "bush",
+  { tag: "full_body", category: "Body Parts", synonyms: ["whole body", "entire body"], menuType: null },
+  { tag: "pussy", category: "Body Parts", synonyms: ["vagina", "cunt", "vulva", "labia", "clit"], menuType: null },
+  { tag: "booty", category: "Body Parts", synonyms: ["ass", "butt", "rear", "bottom", "cheeks"], menuType: null },
+  { tag: "asshole", category: "Body Parts", synonyms: ["anus", "anal", "butthole"], menuType: null },
+  { tag: "tits", category: "Body Parts", synonyms: ["breasts", "boobs", "chest", "titties"], menuType: null },
+  { tag: "cleavage", category: "Body Parts", synonyms: ["bosom", "cleavage line"], menuType: null },
+  { tag: "tongue", category: "Body Parts", synonyms: ["mouth", "oral", "tongue out"], menuType: null },
+  { tag: "feet", category: "Body Parts", synonyms: ["soles", "toes", "foot"], menuType: null },
+  { tag: "hips", category: "Body Parts", synonyms: ["pelvis", "waist", "thighs"], menuType: null },
+  { tag: "belly", category: "Body Parts", synonyms: ["stomach", "abdomen", "navel"], menuType: null },
+  { tag: "painted_nails", category: "Body Parts", synonyms: ["manicure", "nail polish", "fingernails", "pedicure"], menuType: null },
+  { tag: "lipstick", category: "Body Parts", synonyms: ["lip makeup", "lips", "red lip"], menuType: null },
+  { tag: "bush", category: "Body Parts", synonyms: ["unshaved pussy"], menuType: null },
+  { tag: "trimmed", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "shaved", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "face", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "eyes", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "arms", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "legs", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "hands", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "back", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "thighs", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "neck", category: "Body Parts", synonyms: [], menuType: null },
+  { tag: "shoulders", category: "Body Parts", synonyms: [], menuType: null },
 
   // Clothing
-  undergarments: "lingerie",
-  intimates: "lingerie",
-  "maid outfit": "maid",
-  "french maid": "maid",
-  "servant uniform": "maid",
-  "cow print": "hucow",
-  "cow bikini": "hucow",
-  "cow costume": "hucow",
-  nightgown: "babydoll",
-  "sheer dress": "babydoll",
-  "baby doll dress": "babydoll",
-  bikini: "2_piece_set",
-  "two piece": "2_piece_set",
-  "bra and panties": "2_piece_set",
-  pantyhose: "nylons",
-  stockings: "nylons",
-  hosiery: "nylons",
-  "thigh high stockings": "thigh_highs",
-  "knee highs": "thigh_highs",
-  overknee: "thigh_highs",
-  "fishnet stockings": "fishnets",
-  "net stockings": "fishnets",
-  mesh: "fishnets",
-  "high heels": "heels",
-  stiletto: "heels",
-  pumps: "heels",
-  "long gloves": "gloves",
-  "opera gloves": "gloves",
-  "fingerless gloves": "gloves",
-  bathrobe: "robe",
-  "silk robe": "robe",
-  "business suit": "office",
-  "office lady": "office",
-  "secretary outfit": "office",
-  "summer dress": "sundress",
-  "floral dress": "sundress",
-  "light dress": "sundress",
-  "short skirt": "mini_skirt",
-  "micro skirt": "mini_skirt",
-  "pleated skirt": "mini_skirt",
-  piercing: "body_jewelry",
-  "nipple piercing": "body_jewelry",
-  "belly ring": "body_jewelry",
-  "body chains": "body_jewelry",
-  "pleather":"wet_look",
-   "faux latex":"wet_look",
+  { tag: "lingerie", category: "Clothing", synonyms: ["undergarments", "intimates"], menuType: "standard" },
+  { tag: "maid", category: "Clothing", synonyms: ["maid outfit", "french maid", "servant uniform"], menuType: null },
+  { tag: "hucow", category: "Clothing", synonyms: ["cow print", "cow bikini", "cow costume"], menuType: null },
+  { tag: "babydoll", category: "Clothing", synonyms: ["nightgown", "sheer dress", "baby doll dress"], menuType: null },
+  { tag: "2_piece_set", category: "Clothing", synonyms: ["bikini", "two piece", "bra and panties"], menuType: null },
+  { tag: "nylons", category: "Clothing", synonyms: ["pantyhose", "stockings", "hosiery"], menuType: null },
+  { tag: "thigh_highs", category: "Clothing", synonyms: ["thigh high stockings", "knee highs", "overknee"], menuType: null },
+  { tag: "fishnets", category: "Clothing", synonyms: ["fishnet stockings", "net stockings", "mesh"], menuType: null },
+  { tag: "heels", category: "Clothing", synonyms: ["high heels", "stiletto", "pumps"], menuType: null },
+  { tag: "gloves", category: "Clothing", synonyms: ["long gloves", "opera gloves", "fingerless gloves"], menuType: null },
+  { tag: "robe", category: "Clothing", synonyms: ["bathrobe", "silk robe"], menuType: null },
+  { tag: "office", category: "Clothing", synonyms: ["business suit", "office lady", "secretary outfit"], menuType: null },
+  { tag: "sundress", category: "Clothing", synonyms: ["summer dress", "floral dress", "light dress"], menuType: null },
+  { tag: "mini_skirt", category: "Clothing", synonyms: ["short skirt", "micro skirt", "pleated skirt"], menuType: null },
+  { tag: "day_clothes", category: "Clothing", synonyms: ["day clothes", "casual clothes"], menuType: "standard" },
+  { tag: "body_jewelry", category: "Clothing", synonyms: ["piercing", "nipple piercing", "belly ring", "body chains"], menuType: null },
+  { tag: "nude", category: "Clothing", synonyms: [], menuType: "standard" },
+  { tag: "non_nude", category: "Clothing", synonyms: ["non nude", "non-nude", "clothed"], menuType: null },
+  { tag: "corset", category: "Clothing", synonyms: [], menuType: null },
+  { tag: "garter", category: "Clothing", synonyms: [], menuType: null },
+  { tag: "bodysuit", category: "Clothing", synonyms: [], menuType: null },
+  { tag: "swimsuit", category: "Clothing", synonyms: [], menuType: null },
+  { tag: "latex", category: "Clothing", synonyms: [], menuType: null },
+  { tag: "leather", category: "Clothing", synonyms: [], menuType: null },
+  { tag: "Wet_look", category: "Clothing", synonyms: ["pleather", "faux latex"], menuType: null },
+  { tag: "uniform", category: "Clothing", synonyms: [], menuType: null },
+  { tag: "cosplay_outfit", category: "Clothing", synonyms: [], menuType: null },
 
   // Toys
-  "sex toy": "toys",
-  "adult toy": "toys",
-  phallus: "dildo",
-  dong: "dildo",
-  "fake penis": "dildo",
-  vibe: "vibrator",
-  "buzz toy": "vibrator",
-  massager: "vibrator",
-  "realistic penis": "realistic_dildo",
-  "giant dildo":"large_dildo",
-  "monster dildo":"large_dildo",
-  "ejaculating dildo": "squirting_dildo",
-  "cum dildo": "squirting_dildo",
-  "squirting toy": "squirting_dildo",
-  lush: "lovense",
-  "remote vibe": "lovense",
-  "nipple clamp": "nipple_clamps",
-  "tit clamp": "nipple_clamps",
-  "suction vibrator": "suction_toy",
-  "clit sucker": "suction_toy",
-  "nipple sucker": "suction_toy",
-  "bullet vibe": "bullet_vibrator",
-  "small vibrator": "bullet_vibrator",
-  "pocket rocket": "bullet_vibrator",
-  "egg vibe": "egg_vibrator",
-  "insertable vibe": "egg_vibrator",
-  "g-spot egg": "egg_vibrator",
+  { tag: "toys", category: "Toys", synonyms: ["sex toy", "adult toy"], menuType: "standard" },
+  { tag: "dildo", category: "Toys", synonyms: ["phallus", "dong", "fake penis"], menuType: null },
+  { tag: "vibrator", category: "Toys", synonyms: ["vibe", "buzz toy", "massager"], menuType: null },
+  { tag: "realistic_dildo", category: "Toys", synonyms: ["realistic penis"], menuType: null },
+  { tag: "squirting_dildo", category: "Toys", synonyms: ["ejaculating dildo", "cum dildo", "squirting toy"], menuType: null },
+  { tag: "large_dildo", category: "Toys", synonyms: ["giant dildo", "monster dildo"], menuType: null },
+  { tag: "lovense", category: "Toys", synonyms: ["lush", "remote vibe"], menuType: "standard" },
+  { tag: "nipple_clamps", category: "Toys", synonyms: ["nipple clamp", "tit clamp"], menuType: null },
+  { tag: "suction_toy", category: "Toys", synonyms: ["suction vibrator", "clit sucker", "nipple sucker"], menuType: null },
+  { tag: "bullet_vibrator", category: "Toys", synonyms: ["bullet vibe", "small vibrator", "pocket rocket"], menuType: null },
+  { tag: "egg_vibrator", category: "Toys", synonyms: ["egg vibe", "insertable vibe", "g-spot egg"], menuType: null },
+  { tag: "butt_plug", category: "Toys", synonyms: [], menuType: null },
+  { tag: "anal_beads", category: "Toys", synonyms: [], menuType: null },
+  { tag: "cock_ring", category: "Toys", synonyms: [], menuType: null },
+  { tag: "fleshlight", category: "Toys", synonyms: [], menuType: null },
+  { tag: "strap-on", category: "Toys", synonyms: ["pegging"], menuType: "standard" },
+  { tag: "sybian", category: "Toys", synonyms: [], menuType: null },
+  { tag: "sex_machine", category: "Toys", synonyms: ["sex machine", "fucking machine", "x-machine"], menuType: "prep" },
+  { tag: "hitachi_wand", category: "Toys", synonyms: [], menuType: null },
+  { tag: "prostate_massager", category: "Toys", synonyms: [], menuType: null },
 
   // Positions
-  cowgirl: "riding",
-  "reverse cowgirl": "riding",
-  "on top": "riding",
-  doggy: "doggy_style",
-  "from behind": "doggy_style",
-  "bent over": "doggy_style",
-  "missionary position": "missionary",
-  "face to face": "missionary",
-  "pressed missionary": "mating_press",
-  "standing sex": "standing",
-  upright: "standing",
-  "on knees": "kneeling",
-  "leaning against wall": "seated_lean",
-  "wall sit": "seated_lean",
-  upskirt: "from_below",
-  dp: "double_penetration_ass_and_pussy",
-  "double penetration": "double_penetration_ass_and_pussy",
-  "vaginal and anal": "double_penetration_ass_and_pussy",
-  "double vaginal": "double_penetration_2_in_one",
-  "double anal": "double_penetration_2_in_one",
-  "two in one": "double_penetration_2_in_one",
-  "spitroast position": "spitroast",
-  "threeway spitroast": "spitroast",
+  { tag: "riding", category: "Positions", synonyms: ["cowgirl", "reverse cowgirl", "on top"], menuType: "standard" },
+  { tag: "doggy_style", category: "Positions", synonyms: ["doggy", "from behind", "bent over"], menuType: "standard" },
+  { tag: "missionary", category: "Positions", synonyms: ["missionary position", "face to face"], menuType: "standard" },
+  { tag: "mating_press", category: "Positions", synonyms: ["pressed missionary"], menuType: null },
+  { tag: "standing", category: "Positions", synonyms: ["standing sex", "upright"], menuType: null },
+  { tag: "kneeling", category: "Positions", synonyms: ["on knees"], menuType: null },
+  { tag: "seated_lean", category: "Positions", synonyms: ["leaning against wall", "wall sit"], menuType: null },
+  { tag: "double_penetration_ass_and_pussy", category: "Positions", synonyms: ["dp", "double penetration", "vaginal and anal"], menuType: null },
+  { tag: "double_penetration_2_in_one", category: "Positions", synonyms: ["double vaginal", "double anal", "two in one"], menuType: null },
+  { tag: "spitroast", category: "Positions", synonyms: ["spitroast position", "threeway spitroast"], menuType: null },
+  { tag: "69", category: "Positions", synonyms: [], menuType: null },
+  { tag: "from_below", category: "Positions", synonyms: ["upskirt"], menuType: null },
+  { tag: "close_up", category: "Positions", synonyms: [], menuType: null },
+  { tag: "top_down", category: "Positions", synonyms: [], menuType: null },
 
   // Actions
-  "vaginal sex": "vaginal_penetration",
-  "pussy penetration": "vaginal_penetration",
-  "insertion vaginal": "vaginal_penetration",
-  "anal sex": "anal_penetration",
-  "ass penetration": "anal_penetration",
-  backdoor: "anal_penetration",
-  "solo masturbation": "masturbation",
-  "self pleasure": "masturbation",
-  "jerking off": "masturbation",
-  titfuck: "tit_job",
-  boobjob: "tit_job",
-  "tit bounce": "shimmy",
-  "boob shake": "shimmy",
-  twerking: "twerk",
-  "booty shake": "twerk",
-  "ass dance": "twerk",
-  dancing: "dance",
-  "strip dance": "dance",
-  "pole dance": "dance",
-  "oral sex": "blowjob",
-  bj: "blowjob",
-  fellatio: "blowjob",
-  cumming: "orgasm",
-  climax: "orgasm",
-  orgasming: "orgasm",
-  talking: "ramble",
-  rambling: "ramble",
-  "stripper pole": "pole_dance",
-  "bondage play": "bondage",
-  "tied up": "bondage",
-  restrained: "bondage",
-  shibari: "rope",
-  "rope bondage": "rope",
-  handcuffs: "cuffs",
-  "wrist cuffs": "cuffs",
-  "ankle cuffs": "cuffs",
-  blindfolded: "blindfold",
-  "eyes covered": "blindfold",
-  pissing: "piss",
-  watersports: "piss",
-  "golden shower": "piss",
-  "piss drink": "piss_drinking",
-  "urine drink": "piss_drinking",
-  "piss swallow": "piss_drinking",
-  spank: "spanking",
-  paddling: "spanking",
-  impact: "spanking",
-  sploshing:"food",
-  WAM:"messy",
-  sitophilia:"food",
+  { tag: "vaginal_penetration", category: "Actions", synonyms: ["vaginal sex", "pussy penetration", "insertion vaginal"], menuType: null },
+  { tag: "anal_penetration", category: "Actions", synonyms: ["anal sex", "ass penetration", "backdoor"], menuType: "prep" },
+  { tag: "masturbation", category: "Actions", synonyms: ["solo masturbation", "self pleasure", "jerking off"], menuType: null },
+  { tag: "tit_job", category: "Actions", synonyms: ["titfuck", "boobjob"], menuType: "standard" },
+  { tag: "shimmy", category: "Actions", synonyms: ["tit bounce", "boob shake"], menuType: null },
+  { tag: "twerk", category: "Actions", synonyms: ["twerking", "booty shake", "ass dance"], menuType: null },
+  { tag: "dance", category: "Actions", synonyms: ["dancing", "strip dance", "pole dance"], menuType: null },
+  { tag: "blowjob", category: "Actions", synonyms: ["oral sex", "bj", "fellatio"], menuType: "standard" },
+  { tag: "orgasm", category: "Actions", synonyms: ["cumming", "climax", "orgasming"], menuType: null },
+  { tag: "ramble", category: "Actions", synonyms: ["talking", "rambling", "ramblefap"], menuType: "standard" },
+  { tag: "pole_dance", category: "Actions", synonyms: ["stripper pole"], menuType: null },
+  { tag: "bondage", category: "Actions", synonyms: ["bondage play", "tied up", "restrained", "self bondage"], menuType: "prep" },
+  { tag: "rope", category: "Actions", synonyms: ["shibari", "rope bondage"], menuType: null },
+  { tag: "cuffs", category: "Actions", synonyms: ["handcuffs", "wrist cuffs", "ankle cuffs"], menuType: null },
+  { tag: "chains", category: "Actions", synonyms: [], menuType: null },
+  { tag: "gag", category: "Actions", synonyms: [], menuType: null },
+  { tag: "blindfold", category: "Actions", synonyms: ["blindfolded", "eyes covered"], menuType: null },
+  { tag: "piss_drinking", category: "Actions", synonyms: ["piss drink", "urine drink", "piss swallow"], menuType: null },
+  { tag: "dirty_talk", category: "Actions", synonyms: [], menuType: null },
+  { tag: "spanking", category: "Actions", synonyms: ["spank", "paddling", "impact"], menuType: null },
+  { tag: "fingering", category: "Actions", synonyms: [], menuType: null },
+  { tag: "handjob", category: "Actions", synonyms: [], menuType: null },
+  { tag: "footjob", category: "Actions", synonyms: [], menuType: null },
+  { tag: "rimming", category: "Actions", synonyms: [], menuType: null },
+  { tag: "creampie", category: "Actions", synonyms: [], menuType: null },
+  { tag: "cumshot", category: "Actions", synonyms: [], menuType: null },
+  { tag: "squirting", category: "Actions", synonyms: [], menuType: null },
+  { tag: "edging", category: "Actions", synonyms: [], menuType: "standard" },
+  { tag: "tease", category: "Actions", synonyms: ["teasing"], menuType: "standard" },
+  { tag: "striptease", category: "Actions", synonyms: [], menuType: null },
+  { tag: "humiliation", category: "Actions", synonyms: [], menuType: "standard" },
+  { tag: "degradation", category: "Actions", synonyms: [], menuType: null },
+  { tag: "cuckold", category: "Actions", synonyms: [], menuType: null },
+  { tag: "bdsm", category: "Actions", synonyms: [], menuType: null },
+  { tag: "femdom", category: "Actions", synonyms: [], menuType: "standard" },
+  { tag: "maledom", category: "Actions", synonyms: [], menuType: null },
+  { tag: "submissive", category: "Actions", synonyms: ["sub"], menuType: "standard" },
+  { tag: "switch", category: "Actions", synonyms: [], menuType: null },
+  { tag: "food", category: "Actions", synonyms: ["sploshing", "sitophilia"], menuType: null },
+  { tag: "messy", category: "Actions", synonyms: ["WAM", "fake cum", "oil"], menuType: "prep" },
 
   // Taboo
-  "taboo play": "taboo",
-  forbidden: "taboo",
-  taboo1: "incest",
-  "incest roleplay": "incest",
-  taboo2: "scat",
-  "scat play": "scat",
-  feces: "scat",
-  poop: "scat",
-  taboo3: "fart",
-  farting: "fart",
-  "gas play": "fart",
-  eproctophilia: "fart",
-  taboo4: "cnc",
-  "consensual non-consent": "cnc",
-  "rape play": "cnc",
-  forced: "cnc",
-  taboo5: "dubcon",
-  "dubious consent": "dubcon",
-  "dubcon play": "dubcon",
-  reluctant: "dubcon",
-  Taboo6: "race_play",
-  raceplay: "race_play",
-  "racial roleplay": "race_play",
-  "black new world order": "race_play",
-  "bnwo play": "race_play",
-  "racial supremacy": "race_play",
-  Taboo7: "hypno",
-  hypnosis: "hypno",
-  "mind control": "hypno",
-  trance: "hypno",
-  taboo8: "somno",
-  somnophilia: "somno",
-  "sleep play": "somno",
-  unconscious: "somno",
-  Taboo9: "monster_dildo",
-  "monster": "fantasy_dildo",
-  "dragon dildo": "fantasy_dildo",
-  "alien dildo": "fantasy_dildo",
-  "knot dildo": "knotted_dildo",
-  taboo10: "knotted_dildo",
-  "werewolf dildo": "knotted_dildo",
-  knotted_dildo: "fantasy_dildo",
-  "tentacle toy": "tentacle",
-  "hentai toy": "tentacle",
-  tentacle: "fantasy_dildo",
-  "octopus dildo": "tentacle",
+  { tag: "taboo", category: "Taboo", synonyms: ["taboo play", "forbidden"], menuType: null },
+  { tag: "incest", category: "Taboo", synonyms: ["taboo1", "incest roleplay"], menuType: "prep" },
+  { tag: "scat", category: "Taboo", synonyms: ["taboo2", "scat play", "feces", "poop"], menuType: null },
+  { tag: "fart", category: "Taboo", synonyms: ["taboo3", "farting", "gas play", "eproctophilia"], menuType: "prep" },
+  { tag: "cnc", category: "Taboo", synonyms: ["taboo4", "consensual non-consent", "rape play", "forced", "dubcon", "taboo5", "dubious consent", "dubcon play", "reluctant"], menuType: "prep" },
+  { tag: "race_play", category: "Taboo", synonyms: ["Taboo6", "raceplay", "racial roleplay", "black new world order", "bnwo play", "racial supremacy"], menuType: null },
+  { tag: "bnwo", category: "Taboo", synonyms: [], menuType: null },
+  { tag: "age_play", category: "Taboo", synonyms: [], menuType: null },
+  { tag: "blackmail_fetish", category: "Taboo", synonyms: ["blackmail"], menuType: "prep" },
+  { tag: "blood", category: "Taboo", synonyms: [], menuType: "prep" },
+  { tag: "breathplay", category: "Taboo", synonyms: ["breath play"], menuType: "prep" },
+  { tag: "hypno", category: "Taboo", synonyms: ["Taboo7", "hypnosis", "mind control", "trance"], menuType: null },
+  { tag: "somno", category: "Taboo", synonyms: ["taboo8", "somnophilia", "sleep play", "unconscious"], menuType: "prep" },
+  { tag: "piss", category: "Taboo", synonyms: ["pissing", "watersports", "golden shower"], menuType: "prep" },
+  { tag: "fantasy_dildo", category: "Taboo", synonyms: ["Taboo9", "monster", "monster dildo", "dragon dildo", "alien dildo"], menuType: "standard" },
+  { tag: "knotted_dildo", category: "Taboo", synonyms: ["knot dildo", "taboo10", "werewolf dildo"], menuType: "standard" },
+  { tag: "tentacle", category: "Taboo", synonyms: ["tentacle toy", "hentai toy", "octopus dildo"], menuType: "standard" },
 
   // Participants
-  lunepusa: "lunepusa_f",
-  "katya luv": "katya_luv_tf",
-  katya: "katya_luv_tf",
-  "lily the elf": "lilytheelf_tf",
-  lily: "lilytheelf_tf",
-  single: "solo",
-  solo1: "lunepusa_f",
-  solo2: "katya_luv_tf",
-  solo3: "lilytheelf_tf",
-  alone: "solo",
-  "3way": "threesome",
-  couple: "duo",
-  "2person": "duo",
+  { tag: "lunepusa_f", category: "Participants", synonyms: ["lunepusa", "solo1"], menuType: null },
+  { tag: "katya_luv_tf", category: "Participants", synonyms: ["katya luv", "katya", "solo2"], menuType: null },
+  { tag: "lilytheelf_tf", category: "Participants", synonyms: ["lily the elf", "lily", "solo3"], menuType: null },
+  { tag: "solo", category: "Participants", synonyms: ["single", "alone"], menuType: null },
+  { tag: "threesome", category: "Participants", synonyms: ["3way"], menuType: null },
+  { tag: "duo", category: "Participants", synonyms: ["couple", "2person"], menuType: null },
+  { tag: "group", category: "Participants", synonyms: [], menuType: null },
+  { tag: "orgy", category: "Participants", synonyms: [], menuType: null },
+  { tag: "gangbang", category: "Participants", synonyms: [], menuType: null },
+  { tag: "lesbian", category: "Participants", synonyms: [], menuType: null },
+  { tag: "gay", category: "Participants", synonyms: [], menuType: null },
+  { tag: "straight", category: "Participants", synonyms: [], menuType: null },
+  { tag: "bisexual", category: "Participants", synonyms: [], menuType: null },
+  { tag: "trans", category: "Participants", synonyms: [], menuType: null },
+  { tag: "cis", category: "Participants", synonyms: [], menuType: null },
 
   // Roleplay
-  rp: "roleplay",
-  "role playing": "roleplay",
-  "fantasy play": "roleplay",
-  "mommy dom": "mommy",
-  "mother roleplay": "mommy",
-  maternal: "mommy",
-  "nurse outfit": "nurse",
-  "medical roleplay": "nurse",
-  "nun costume": "nun",
-  "religious roleplay": "nun",
-  "slave play": "slave",
-  submissive: "slave",
-  servant: "slave",
-  petplay: "pet",
-  kitty: "pet",
-  puppy: "pet",
-  "master dom": "master",
-  dominant: "master",
-  owner: "master",
-  "costume play": "cosplay",
-  "character cosplay": "cosplay",
-  NTR: "cheating",
-  infidelity: "cheating",
+  { tag: "roleplay", category: "Roleplay", synonyms: ["rp", "role playing", "fantasy play"], menuType: "standard" },
+  { tag: "mommy", category: "Roleplay", synonyms: ["mommy dom", "mother roleplay", "maternal"], menuType: null },
+  { tag: "nurse", category: "Roleplay", synonyms: ["nurse outfit", "medical roleplay"], menuType: null },
+  { tag: "nun", category: "Roleplay", synonyms: ["nun costume", "religious roleplay"], menuType: null },
+  { tag: "slave", category: "Roleplay", synonyms: ["slave play", "submissive", "servant"], menuType: null },
+  { tag: "pet", category: "Roleplay", synonyms: ["petplay", "kitty", "puppy"], menuType: null },
+  { tag: "master", category: "Roleplay", synonyms: ["master dom", "dominant", "owner"], menuType: null },
+  { tag: "costume", category: "Roleplay", synonyms: ["cosplay", "costume play", "character cosplay"], menuType: null },
+  { tag: "teacher", category: "Roleplay", synonyms: [], menuType: null },
+  { tag: "student", category: "Roleplay", synonyms: [], menuType: null },
+  { tag: "police", category: "Roleplay", synonyms: [], menuType: null },
+  { tag: "prisoner", category: "Roleplay", synonyms: [], menuType: null },
+  { tag: "vampire", category: "Roleplay", synonyms: [], menuType: null },
+  { tag: "succubus", category: "Roleplay", synonyms: [], menuType: null },
+    { tag: "monster", category: "Roleplay", synonyms: ["werewolf"], menuType: null },
+  { tag: "cheating", category: "Roleplay", synonyms: ["NTR", "infidelity"], menuType: null },
 
-  // other / meta
-  nopost: "delete",
-  remove: "delete",
-  picture: "photo",
-  pic: "photo",
-  vid: "video",
-  hide: "hidden",
+  // Other / Meta
+  { tag: "delete", category: "Other / Meta", synonyms: ["nopost", "remove"], menuType: null, internal: true },
+  { tag: "photo", category: "Other / Meta", synonyms: ["picture", "pic"], menuType: null },
+  { tag: "video", category: "Other / Meta", synonyms: ["vid"], menuType: null },
+  { tag: "hidden", category: "Other / Meta", synonyms: ["hide"], menuType: null, internal: true },
+  { tag: "multiple_camera_angles", category: "Other / Meta", synonyms: ["multiple camera angles", "extra camera angle", "multi angle"], menuType: "prep" },
+  { tag: "edited", category: "Other / Meta", synonyms: ["editing", "custom editing"], menuType: "prep" },
+  { tag: "under1min", category: "Other / Meta", synonyms: ["mini", "teaser", "preview", "snippet", "under1", "under 1 min"], menuType: null },
+  { tag: "1to5min", category: "Other / Meta", synonyms: ["clip", "short", "1-5", "1-5min", "1-5mins", "1 to 5"], menuType: null },
+  { tag: "5to10min", category: "Other / Meta", synonyms: ["5-10", "5-10min", "5 to 10", "scene", "medium"], menuType: null },
+  { tag: "over10min", category: "Other / Meta", synonyms: ["long", "full", "fulllength", "full length", "feature", "10min", "over10", "over 10"], menuType: null },
+];
 
-  // Duration buckets
-  mini: "under1min",
-  teaser: "under1min",
-  preview: "under1min",
-  snippet: "under1min",
-  under1: "under1min",
-  "under 1 min": "under1min",
+// ──────────────────────────────────────────────────────────────────────────────
+// Derived lookup structures (built once on load for fast O(1) lookups)
+// ──────────────────────────────────────────────────────────────────────────────
+export const CANONICAL_TAGS = TAGS.map((entry) => entry.tag);
 
-  clip: "1to5min",
-  short:"1to5min",
-  "1-5": "1to5min",
-  "1-5min": "1to5min",
-  "1-5mins": "1to5min",
-  "1 to 5":"1to5min",
+export const TAG_BY_NAME = Object.fromEntries(
+  TAGS.map((entry) => [entry.tag, entry])
+);
 
-  "5-10": "5to10min",
-  "5-10min": "5to10min",
-  "5 to 10": "5to10min",
-  scene: "5to10min",
-  medium: "5to10min",
-
-  long: "over10min",
-  full: "over10min",
-  fulllength: "over10min",
-  "full length": "over10min",
-  feature: "over10min",
-  "10min": "over10min",
-  over10: "over10min",
-  "over 10": "over10min",
-};
+export const SYNONYM_MAP = {};
+TAGS.forEach(({ tag, synonyms }) => {
+  synonyms.forEach((syn) => {
+    SYNONYM_MAP[syn] = tag;
+  });
+});
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Cached tag usage counts (fetched once)
@@ -537,21 +247,20 @@ export const SYNONYM_MAP = {
 let cachedTagCounts = null;
 let tagCountsPromise = null;
 
-
 export const fetchTagCountsOnce = async () => {
   if (cachedTagCounts) return cachedTagCounts;
   if (tagCountsPromise) return tagCountsPromise;
 
   tagCountsPromise = apiFetch("/tag-stats")
-    .then(res => {
+    .then((res) => {
       if (!res.ok) throw new Error("Failed to fetch tag counts");
       return res.json();
     })
-    .then(data => {
+    .then((data) => {
       cachedTagCounts = data;
       return data;
     })
-    .catch(err => {
+    .catch((err) => {
       console.error(err);
       return {};
     });
@@ -638,14 +347,14 @@ export const getAllTags = () => CANONICAL_TAGS;
 // ──────────────────────────────────────────────────────────────────────────────
 export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add tags..." }) => {
   const [localTags, setLocalTags] = useState(
-    initialTags.split(",").map(t => t.trim()).filter(t => t)
+    initialTags.split(",").map((t) => t.trim()).filter((t) => t)
   );
   const [dateValue, setDateValue] = useState("");
   const [inputValue, setInputValue] = useState("");
   const [filteredSuggestions, setFilteredSuggestions] = useState([]);
   const [counts, setCounts] = useState({});
 
-    useEffect(() => {
+  useEffect(() => {
     fetchTagCountsOnce().then(setCounts);
   }, []);
 
@@ -653,8 +362,8 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
   useEffect(() => {
     const freshTags = initialTags
       .split(",")
-      .map(t => t.trim())
-      .filter(t => t.length > 0);
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
     setLocalTags(freshTags);
   }, [initialTags]);
 
@@ -662,7 +371,7 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
   useEffect(() => {
     if (inputValue.trim()) {
       const results = searchTags(inputValue);
-      setFilteredSuggestions(results.filter(tag => !localTags.includes(tag)));
+      setFilteredSuggestions(results.filter((tag) => !localTags.includes(tag)));
     } else {
       setFilteredSuggestions([]);
     }
@@ -677,7 +386,7 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
   };
 
   const removeTag = (tagToRemove) => {
-    setLocalTags(localTags.filter(t => t !== tagToRemove));
+    setLocalTags(localTags.filter((t) => t !== tagToRemove));
   };
 
   const handleKeyDown = (e) => {
@@ -706,9 +415,9 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
   };
 
   return (
-    <div style={{maxWidth:"500px" }}>
+    <div style={{ maxWidth: "500px" }}>
       {/* Currently selected tags (removable pills) */}
-      <div style={{ window:"fitContent" }}>
+      <div style={{ window: "fitContent" }}>
         {localTags.map((tag) => (
           <span
             key={tag}
@@ -716,7 +425,7 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
               display: "inline-block",
               background: "#000000",
               color: "#fff",
-              margin:"1%",
+              margin: "1%",
               borderRadius: "10%",
               width: "fitContent",
             }}
@@ -729,7 +438,7 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
               }}
               onClick={() => removeTag(tag)}
             >
-             x 
+              x
             </span>
           </span>
         ))}
@@ -752,8 +461,6 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
         }}
       />
 
-
-
       {/* Suggestion dropdown */}
       {filteredSuggestions.length > 0 && (
         <div
@@ -764,7 +471,6 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
             border: "1px solid #444",
             borderTop: "none",
             borderRadius: "4%",
-            
           }}
         >
           {filteredSuggestions.map((tag) => (
@@ -779,11 +485,12 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => addTag(tag)}
             >
-              {tag}({counts[tag] || 0}) 
+              {tag}({counts[tag] || 0})
             </div>
           ))}
         </div>
       )}
+
       {/* New: Date Input field */}
       <input
         type="text"
@@ -802,6 +509,7 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
           borderRadius: "4%",
         }}
       />
+
       {/* Save button */}
       <button
         onClick={handleSave}
@@ -833,10 +541,8 @@ export const getTagsArray = (tagInput) => {
   return [];
 };
 
-
-
 /**
- * Clickable tag list with usage counts + lounge search links
+ * Clickable tag list with usage counts + lounge search links (sorted rarest first)
  */
 export const ClickableTags = ({
   tags = "",
@@ -862,7 +568,7 @@ export const ClickableTags = ({
     : tagArray;
 
   return (
-    <div style={{ margin: 0, lineHeight: "1.0" }}>
+    <div style={{ margin: 0, lineHeight: "1.1" }}>
       {displayedTags.map((tag) => (
         <span
           key={tag}
@@ -900,22 +606,25 @@ export const ClickableTags = ({
   );
 };
 
-const INTERNAL_TAGS = new Set(["delete", "hidden"]);
-
+/**
+ * Public tag directory ordered by CATEGORY_ORDER, excluding internal tags
+ */
 export const getPublicTagDirectory = (counts = {}) => {
-  const synonymsByCanonical = {};
+  const publicTags = TAGS.filter((entry) => !entry.internal);
 
-  Object.entries(SYNONYM_MAP).forEach(([synonym, canonical]) => {
-    if (INTERNAL_TAGS.has(canonical)) return;
-    if (!synonymsByCanonical[canonical]) {
-      synonymsByCanonical[canonical] = [];
+  const grouped = new Map(CATEGORY_ORDER.map((cat) => [cat, []]));
+  publicTags.forEach((entry) => {
+    if (!grouped.has(entry.category)) {
+      grouped.set(entry.category, []);
     }
-    synonymsByCanonical[canonical].push(synonym);
+    grouped.get(entry.category).push({
+      tag: entry.tag,
+      category: entry.category,
+      count: counts[entry.tag] || 0,
+      synonyms: entry.synonyms,
+      menuType: entry.menuType,
+    });
   });
 
-  return CANONICAL_TAGS.filter((tag) => !INTERNAL_TAGS.has(tag)).map((tag) => ({
-    tag,
-    count: counts[tag] || 0,
-    synonyms: synonymsByCanonical[tag] || [],
-  }));
+  return Array.from(grouped.values()).flat();
 };
