@@ -39,7 +39,7 @@ export default function TagList() {
     <div
       style={{
         display: "block",
-maxWidth :"45%",
+maxWidth :"90%",
         margin: "0 auto",
         textAlign: "left",
       }}
@@ -57,6 +57,9 @@ maxWidth :"45%",
       <p style={{ color: "#aaa", marginTop: 0 }}>
         Click any tag to search the gallery for it. Searching any listed synonym
         also maps to that tag.
+        <br /> See a picture or video that you think should have one of the below tags? view the tags on that media then click suggest tags for me to review it!
+        <br /> think i should add a tag to this list? Let me know what tag!
+        <br /> <b> Just because a tag is here, does not mean I have or will ever make content with that tag</b>
       </p>
 
       {/* Filter & Sort Controls */}
@@ -105,6 +108,7 @@ maxWidth :"45%",
                 border: "1px dashed #555",
                 borderRadius: "8px",
                 background: "#111",
+                maxWidth: "30%",
               }}
             >
               <a
@@ -113,12 +117,13 @@ maxWidth :"45%",
                   color: "#7abdff",
                   textDecoration: "none",
                   fontWeight: "bold",
-                  fontSize: "1.0em",
+                  fontSize: "1em",
                   height: "auto",
+                  margin: "0",
                 }}
               >
                 {tag} ({count})
-              </a><br/>
+              </a>
 <div>
               {synonyms.length > 0 && (
                 <span
@@ -127,7 +132,7 @@ maxWidth :"45%",
                     fontSize: "0.7em",
                   }}
                 >
-                  also: {synonyms.join(", ")}
+                  AKA: {synonyms.join(", ")}
                 </span>
               )}</div>
             </div>
