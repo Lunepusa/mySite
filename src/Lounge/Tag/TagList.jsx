@@ -96,12 +96,13 @@ maxWidth :"90%",
             <div
               key={tag}
               style={{
-                display: "inline-block",
+                display: "block",
                 border: "1px dashed #555",
                 borderRadius: "8px",
                 background: "#111",
-                maxWidth: "30%",
-                padding:"1%"
+                width: "auto",
+                padding:"1%",
+                margin: "1%",
               }}
             >
               <a
@@ -113,23 +114,21 @@ maxWidth :"90%",
                   fontSize: "1em",
                   height: "auto",
                   margin: "0",
-                  display:"block",
                 }}
               >
                 {tag} ({count})
               </a>
 <div>
               {synonyms.length > 0 && (
-                <div
+                <span
                   style={{
                     color: "#aaa",
                     fontSize: "0.7em",
-                    display:"block",
 
                   }}
                 >
                   AKA: {synonyms.join(", ")}
-                </div>
+                </span>
               )}</div>
             </div>
           ))}
