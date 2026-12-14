@@ -838,9 +838,13 @@ export const getTagsArray = (tagInput) => {
 /**
  * Clickable tag list with usage counts + lounge search links
  */
-export const ClickableTags = ({ tags = "", emptyText = "None set" }) => {
+export const ClickableTags = ({
+  tags = "",
+  emptyText = "None set",
+  sortByCount = true,
+}) => {
   const tagArray = getTagsArray(tags);
-  const [counts, setCounts] = useState({});
+  const [counts, setCounts] = useState(() => cachedTagCounts || {});
 
   useEffect(() => {
     fetchTagCountsOnce().then(setCounts);
@@ -850,9 +854,16 @@ export const ClickableTags = ({ tags = "", emptyText = "None set" }) => {
     return <span style={{ color: "#666" }}>{emptyText}</span>;
   }
 
+  const displayedTags = sortByCount
+    ? [...tagArray].sort((a, b) => {
+        const diff = (counts[a] || 0) - (counts[b] || 0);
+        return diff !== 0 ? diff : a.localeCompare(b);
+      })
+    : tagArray;
+
   return (
-    <div style={{ margin: 0, lineHeight: "1.1" }}>
-      {tagArray.map((tag) => (
+    <div style={{ margin: 0, lineHeight: "1.0" }}>
+      {displayedTags.map((tag) => (
         <span
           key={tag}
           style={{
