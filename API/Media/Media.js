@@ -6,6 +6,7 @@ export async function media(request, env) {
   const offset = parseInt(url.searchParams.get("offset") || "0", 10);
   const limit = parseInt(url.searchParams.get("limit") || "100", 10);
   const q = url.searchParams.get("q") || "";
+  const sort = url.searchParams.get("sort") || "newest";
 
   const user = await getUser(request, env);
 
@@ -86,6 +87,17 @@ export async function media(request, env) {
     whereConditions.push(hideClause);
   }
 
+  // Count comma-separated tags (0 if NULL/empty)
+  const tagCountExpr = `CASE WHEN tags IS NULL OR TRIM(tags, ', ') = '' THEN 0 ELSE LENGTH(TRIM(tags, ', ')) - LENGTH(REPLACE(TRIM(tags, ', '), ',', '')) + 1 END`;
+
+  const orderByMap = {
+    newest: "CAST(created_date AS INTEGER) DESC, object_key DESC",
+    oldest: "CAST(created_date AS INTEGER) ASC, object_key ASC",
+    least_tags: `${tagCountExpr} ASC, CAST(created_date AS INTEGER) DESC, object_key DESC`,
+    most_tags: `${tagCountExpr} DESC, CAST(created_date AS INTEGER) DESC, object_key DESC`,
+  };
+  const orderByClause = orderByMap[sort] || orderByMap.newest;
+
   let query = `
 SELECT object_key, created_date, caption, tags, file_type, duration
 FROM media`;
@@ -94,7 +106,7 @@ FROM media`;
     query += ` WHERE ` + whereConditions.join(" AND ");
   }
 
-  query += ` ORDER BY CAST(created_date AS INTEGER) DESC, object_key DESC LIMIT ? OFFSET ?`;
+  query += ` ORDER BY ${orderByClause} LIMIT ? OFFSET ?`;
   binds.push(limit, offset);
 
   const mediaList = await db

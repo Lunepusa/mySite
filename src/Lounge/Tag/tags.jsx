@@ -189,6 +189,7 @@ export const CANONICAL_TAGS = [
   "prisoner",
   "vampire",
   "succubus",
+  "cheating",
 
   // other / meta
   "delete",
@@ -488,6 +489,8 @@ const SYNONYM_MAP = {
   owner: "master",
   "costume play": "cosplay",
   "character cosplay": "cosplay",
+  NTR: "cheating",
+  infidelity: "cheating",
 
   // other / meta
   nopost: "delete",

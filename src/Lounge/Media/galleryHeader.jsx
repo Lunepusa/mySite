@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { apiFetch } from "../../Profile/Auth.jsx";
-import { searchTags } from "../Tag/tags.jsx";
+import { apiFetch } from "src/Profile/Auth.jsx";
+import { searchTags } from "src/Lounge/Tag/tags.jsx";
 
 const normalizeSearchInput = (input) => {
   if (!input || !input.trim()) return "";
 
-  // Split top-level OR clauses on "and/or", "OR", "|", "~", ",", or spaced " / "
   const rawOrGroups = input
     .trim()
-    .split(/(?:\s+\band\s*\/\s*or\b\s+|\s+\bOR\b\s+|\s+[|/]\s+|\s*[|,~]\s*)/i)
+    .split(/(?:\s+\bOR\b\s+|\s*[|,~]\s*)/i)
     .map((g) => g.trim())
     .filter(Boolean);
 
@@ -16,12 +15,9 @@ const normalizeSearchInput = (input) => {
   const excludeTerms = [];
 
   rawOrGroups.forEach((group) => {
-    // Treat spaces, "+", "&", and "AND" as AND separators
     const cleanedGroup = group.replace(/\s+\bAND\b\s+|[+&]/gi, " ");
     const tokens = cleanedGroup.match(/"[^"]+"|\S+/g) || [];
-
-    // Expand inline slashes (e.g. "photo/video") into OR branches within this group
-    let groupCombinations = [[]];
+    const groupAndTerms = [];
 
     tokens.forEach((rawToken) => {
       let token = rawToken.trim();
@@ -33,39 +29,25 @@ const normalizeSearchInput = (input) => {
         token = token.slice(1).trim();
       }
 
-      const slashParts =
-        token.startsWith('"') && token.endsWith('"')
-          ? [token.slice(1, -1).trim()]
-          : token
-              .split("/")
-              .map((p) => p.replace(/^"|"$/g, "").trim())
-              .filter(Boolean);
+      if (token.startsWith('"') && token.endsWith('"') && token.length > 1) {
+        token = token.slice(1, -1).trim();
+      }
 
-      const resolvedAlternatives = slashParts.map((part) => {
-        const matches = searchTags(part);
-        return matches[0] || part;
-      });
+      if (!token) return;
 
-      if (resolvedAlternatives.length === 0) return;
+      const matches = searchTags(token);
+      const resolved = matches[0] || token;
 
       if (isExclude) {
-        resolvedAlternatives.forEach((alt) => excludeTerms.push(`-${alt}`));
+        excludeTerms.push(`-${resolved}`);
       } else {
-        const nextCombinations = [];
-        groupCombinations.forEach((combo) => {
-          resolvedAlternatives.forEach((alt) => {
-            nextCombinations.push([...combo, alt]);
-          });
-        });
-        groupCombinations = nextCombinations;
+        groupAndTerms.push(resolved);
       }
     });
 
-    groupCombinations.forEach((combo) => {
-      if (combo.length > 0) {
-        positiveGroups.push(combo.join("+"));
-      }
-    });
+    if (groupAndTerms.length > 0) {
+      positiveGroups.push(groupAndTerms.join("+"));
+    }
   });
 
   return [...new Set([...positiveGroups, ...excludeTerms])].join("~");
@@ -78,6 +60,8 @@ export const GalleryHeader = ({
   displayedQuery,
   triggerSearch,
   handleClearSearch,
+  sortBy = "newest",
+  onSortChange,
 }) => {
   const [stats, setStats] = useState({ photos: 0, videos: 0 });
 
@@ -133,6 +117,33 @@ export const GalleryHeader = ({
             </p>
           </>
         )}
+      </div>
+
+      {/* Sort Order Selector */}
+      <div style={{ margin: "6px 0", fontSize: "0.95em" }}>
+        <label htmlFor="gallery-sort" style={{ marginRight: "6px", color: "#ccc" }}>
+          Sort by:
+        </label>
+        <select
+          id="gallery-sort"
+          value={sortBy}
+          onChange={(e) => onSortChange?.(e.target.value)}
+          style={{
+            background: "#1a1a1a",
+            color: "#fff",
+            border: "1px dashed #ccc",
+            borderRadius: "6px",
+            padding: "3px 8px",
+            fontFamily: "inherit",
+            fontSize: "0.95em",
+            cursor: "pointer",
+          }}
+        >
+          <option value="newest">Date: Newest to oldest</option>
+          <option value="oldest">Date: Oldest to newest</option>
+          <option value="least_tags">Tags: Least to most</option>
+          <option value="most_tags">Tags: Most to least</option>
+        </select>
       </div>
 
       {activeSearchQuery && (
