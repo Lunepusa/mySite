@@ -65,7 +65,7 @@ const staticRoutes = {
   '/migrate-flatten-r2': flattenR2,
   '/platforms': platforms,
   '/presign': presign,
-  '/purge-delete': purgeDelete,
+  '/purge-deleted': purgeDelete,
   '/save-payment-pair': savePaymentPair,
   '/spend-wallet': spendWallet,
   '/tag-prefs': tagPrefs,
