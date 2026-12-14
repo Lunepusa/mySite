@@ -203,7 +203,7 @@ const gallery = () => {
               marginBottom: "5px",
               border: "1px dashed white",
               width: "fit-content",
-              maxWidth: "90%",
+              maxWidth: "100%",
             }}
           >
             <DayHeader

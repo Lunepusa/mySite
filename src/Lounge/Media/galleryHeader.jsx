@@ -101,7 +101,7 @@ export const GalleryHeader = ({
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          style={{ padding: "8px", width: "80%", maxWidth: "100%", fontSize: "1em", borderRadius: "8px", border: "1px solid #ccc" }}
+          style={{ padding: "8px", width: "95%", maxWidth: "100%", fontSize: "1em", borderRadius: "8px", border: "1px solid #ccc" }}
         />
         <button onClick={() => triggerSearch(normalizeSearchInput(searchInput))} style={{ marginLeft: "2px", padding: "1px 3px" }}>
           Search
@@ -122,8 +122,8 @@ export const GalleryHeader = ({
       </div>
 
       {/* Sort Order Selector */}
-      <div style={{ margin: "6px 0", fontSize: "0.95em" }}>
-        <label htmlFor="gallery-sort" style={{ marginRight: "6px", color: "#ccc" }}>
+      <div style={{ fontSize: "0.95em" }}>
+        <label htmlFor="gallery-sort" style={{display:"inline" color: "#ccc" }}>
           Sort by:
         </label>
         <select
@@ -135,10 +135,9 @@ export const GalleryHeader = ({
             color: "#fff",
             border: "1px dashed #ccc",
             borderRadius: "6px",
-            padding: "3px 8px",
-            fontFamily: "inherit",
             fontSize: "0.95em",
             cursor: "pointer",
+            width: "auto"
           }}
         >
           <option value="newest">Date: Newest to oldest</option>

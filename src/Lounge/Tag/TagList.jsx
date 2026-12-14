@@ -44,19 +44,10 @@ maxWidth :"90%",
         textAlign: "left",
       }}
     >
-      <div style={{ display: "block", marginBottom: "10px" }}>
-        <Link
-          to="/lounge"
-          style={{ color: "#7abdff", textDecoration: "none", height: "auto" }}
-        >
-          ← Back to Lounge
-        </Link>
-      </div>
 
       <h1 style={{ marginBottom: "4px" }}>All Tags & Synonyms</h1>
       <p style={{ color: "#aaa", marginTop: 0 }}>
-        Click any tag to search the gallery for it. Searching any listed synonym
-        also maps to that tag.
+        Click any tag to search the gallery for it. Searching any listed synonym also maps to that tag.
         <br /> See a picture or video that you think should have one of the below tags? view the tags on that media then click suggest tags for me to review it!
         <br /> think i should add a tag to this list? Let me know what tag!
         <br /> <b> Just because a tag is here, does not mean I have or will ever make content with that tag</b>
@@ -80,6 +71,7 @@ maxWidth :"90%",
             border: "1px solid #ccc",
             background: "#111",
             color: "#fff",
+            display: "inline-block",
           }}
         />
         <button
@@ -88,7 +80,7 @@ maxWidth :"90%",
           onClick={() =>
             setSortBy((prev) => (prev === "count" ? "alpha" : "count"))
           }
-          style={{cursor: "pointer" }}
+          style={{cursor: "pointer",  display: "inline-block",}}
         >
           Sort: {sortBy === "count" ? "Most Used" : "A–Z"}
         </button>
@@ -104,11 +96,12 @@ maxWidth :"90%",
             <div
               key={tag}
               style={{
-                display: "block",
+                display: "inline-block",
                 border: "1px dashed #555",
                 borderRadius: "8px",
                 background: "#111",
                 maxWidth: "30%",
+                padding:"1%"
               }}
             >
               <a
@@ -120,20 +113,23 @@ maxWidth :"90%",
                   fontSize: "1em",
                   height: "auto",
                   margin: "0",
+                  display:"block",
                 }}
               >
                 {tag} ({count})
               </a>
 <div>
               {synonyms.length > 0 && (
-                <span
+                <div
                   style={{
                     color: "#aaa",
                     fontSize: "0.7em",
+                    display:"block",
+
                   }}
                 >
                   AKA: {synonyms.join(", ")}
-                </span>
+                </div>
               )}</div>
             </div>
           ))}
