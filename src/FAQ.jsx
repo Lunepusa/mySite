@@ -2,8 +2,8 @@ import React, { StrictMode, usememo } from "react";
 import { createRoot } from "react-dom/client";
 import { reactDOM } from "react-dom";
 import "./styles.css";
-import Collapse from "./Utility/Utility.jsx";
-import { LocalTimeSchedule } from "./Utility/Utility.jsx";
+import Collapse from "src/Utility/Collapse.jsx";
+import { LocalTimeSchedule } from "src/Utility/time/LocalTimeSchedule.jsx";
 
 export function LoveandLimits() {
   return (
@@ -14,7 +14,6 @@ export function LoveandLimits() {
         </h3>
         <Collapse trigger={<h3>SFW loves ⏬</h3>}>
           <p style={{}}>
-            Animals
             ,  Spreadsheets
             ,  Google suite
             ,  Troubleshooting
@@ -32,8 +31,10 @@ export function LoveandLimits() {
         </Collapse>
         <Collapse trigger={<h3>NSFW loves ⏬</h3>}>
           <p style={{}}>
-            Pet play
+            Power Exchange
+            ,  Pet play
             ,  deep throating
+            ,  dirty talk
             ,  begging
             ,  teasing
             ,  overstim
@@ -64,7 +65,6 @@ export function LoveandLimits() {
             light race play(BBC/BNWO)
             , 
             religion play
-            ,  low risk public play
             ,  light sadism/masochism(no bruising or further)
           </p>
         </Collapse>
@@ -77,7 +77,7 @@ export function LoveandLimits() {
             ,  
             heavy sadism or masochism
             , 
-            high risk public content
+            public content
             , 
             most scat
             , 

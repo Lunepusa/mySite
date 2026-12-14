@@ -1,8 +1,10 @@
 import React from "react";
 import "./styles.css";
 import { useLocation } from "react-router-dom";
-import { trackOnClick, useAnalytics, handlerightclick } from "./Utility/Utility.jsx";
-import Collapse from "./Utility/Utility.jsx";
+import { trackOnClick } from "src/Utility/analytics/trackOnClick.jsx";
+import { useAnalytics } from "src/Utility/analytics/AnalyticsProvider.jsx";
+import { handlerightclick } from "src/Utility/handlerightclick.jsx";
+import Collapse from "src/Utility/Collapse.jsx";
 
 // All image imports for link cards
 import Fansly from "./Images/link/Fansly.jpg";

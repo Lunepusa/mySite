@@ -18,7 +18,7 @@ import {
   callMin,
   callMax,
 } from "./pricing.jsx";
-import Collapse from "../Utility/Utility.jsx";
+import Collapse from "src/Utility/Collapse.jsx";
 
 export function QuickMenu() {
   return (

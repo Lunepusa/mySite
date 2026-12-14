@@ -5,14 +5,14 @@ import About from "./FAQ.jsx";
 import Shh from "./shh.jsx";
 import WIP from "./WIP.jsx";
 import Mailing, { MailingFooter } from "./Mailing.jsx";
+import { useFirstVisit } from "src/Utility/analytics/useFirstVisit.jsx";
+import ConfirmationBox from "src/Utility/ConfirmationBox.jsx";
+import { trackEvent } from "src/Utility/analytics/trackEvent.jsx";
+import { getSourceMedium } from "src/Utility/analytics/getSourceMedium.jsx";
 import {
-  useFirstVisit,
-  ConfirmationBox,
-  trackEvent,
-  getSourceMedium,
   AnalyticsProvider,
   useAnalytics,
-} from "./Utility/Utility.jsx";
+} from "src/Utility/analytics/AnalyticsProvider.jsx";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import React, { useEffect } from "react";
 import Auth from "./Profile/Auth.jsx";

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useAuth, apiFetch, Login} from "./Auth.jsx";
-import Collapse from "../Utility/Utility.jsx";
+import Collapse from "src/Utility/Collapse.jsx";
 import { TagSelect, searchTags, getTagsArray, ClickableTags } from "../Lounge/Tag/tags.jsx";
 import { TagSuggestionReview } from "../Lounge/Tag/TagSuggestionReview.jsx";
 

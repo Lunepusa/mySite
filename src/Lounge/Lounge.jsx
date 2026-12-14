@@ -1,6 +1,6 @@
 import React from "react";
 import Auth, { useAuth, Login } from "../Profile/Auth.jsx"; // Adjust path if needed
-import Collapse from "../Utility/Utility.jsx";
+import Collapse from "src/Utility/Collapse.jsx";
 import Upload from "./Media/upload.jsx";
 import Gallery from "./gallery.jsx";
 

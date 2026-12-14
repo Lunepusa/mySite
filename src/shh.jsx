@@ -1,6 +1,6 @@
 import React from "react";
 import "./styles.css";
-import Collapse from "./Utility/Utility.jsx";
+import Collapse from "src/Utility/Collapse.jsx";
 import PaymentChecker from "./Profile/Profile.jsx"
 
 export default function Shh() {
