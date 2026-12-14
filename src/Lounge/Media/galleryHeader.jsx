@@ -123,7 +123,7 @@ export const GalleryHeader = ({
 
       {/* Sort Order Selector */}
       <div style={{ fontSize: "0.95em" }}>
-        <label htmlFor="gallery-sort" style={{display:"inline" color: "#ccc" }}>
+        <label htmlFor="gallery-sort" style={{display:"inline", color: "#ccc" }}>
           Sort by:
         </label>
         <select
