@@ -465,7 +465,7 @@ export const TagSelect = ({ initialTags = "", onSave, placeholder = "Type to add
       {filteredSuggestions.length > 0 && (
         <div
           style={{
-            maxHeight: "10vh",
+            maxHeight: "30vh",
             overflowY: "auto",
             background: "#222",
             border: "1px solid #444",
@@ -582,7 +582,7 @@ export const ClickableTags = ({
             verticalAlign: "top",
           }}
         >
-          <small style={{ lineHeight: "1.1" }}>
+          <p style={{ lineHeight: "1.1" }}>
             <a
               href={`/lounge#${encodeURIComponent(tag)}`}
               style={{
@@ -599,7 +599,7 @@ export const ClickableTags = ({
             >
               {tag} ({counts[tag] || 0})
             </a>
-          </small>
+          </p>
         </span>
       ))}
     </div>

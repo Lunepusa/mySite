@@ -62,9 +62,9 @@ export const MediaItem = ({
                 style={{
                     display: "block",
                     textAlign: "center",
-                    minHeight: "100px",
-                    height: "150px",
-                    maxHeight: "20dvh",
+                    minHeight: "20dvh",
+                    height: "30dvh",
+                    maxHeight: "40dvh",
                     width: "fit-content",
                     background: "#000",
                     borderRadius: "12px",
@@ -131,8 +131,7 @@ export const MediaItem = ({
                             border: "1px dashed #fff",
                             borderRadius: "6px",
                             padding: "1px 6px",
-                            fontSize: "0.75rem",
-                            fontFamily: "inherit",
+                            fontSize: ".8rem",
                             lineHeight: "1.1",
                             cursor: "pointer",
                             zIndex: 2
@@ -160,10 +159,10 @@ export const MediaItem = ({
                         border: "1px dashed #fff",
                         borderRadius: "8px",
                         padding: "4px",
-                        lineHeight: "1.1",
                         textAlign: "left",
                         zIndex: 30,
                         boxShadow: "0 4px 12px rgba(0, 0, 0, 0.85)"
+                        fontSize: "1rem",
                     }}
                 >
                     <ClickableTags tags={item.tags} />
