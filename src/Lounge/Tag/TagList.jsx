@@ -39,7 +39,7 @@ export default function TagList() {
     <div
       style={{
         display: "block",
-maxWidth :"45%"
+maxWidth :"45%",
         margin: "0 auto",
         textAlign: "left",
       }}
