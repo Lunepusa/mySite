@@ -206,7 +206,7 @@ export const CANONICAL_TAGS = [
 // Synonym → canonical mapping (used for normalization and search suggestions)
 // This is the complete map from your original document
 // ──────────────────────────────────────────────────────────────────────────────
-const SYNONYM_MAP = {
+export const SYNONYM_MAP = {
   // Body Parts
   "whole body": "full_body",
   "entire body": "full_body",
@@ -538,7 +538,7 @@ let cachedTagCounts = null;
 let tagCountsPromise = null;
 
 
-const fetchTagCountsOnce = async () => {
+export const fetchTagCountsOnce = async () => {
   if (cachedTagCounts) return cachedTagCounts;
   if (tagCountsPromise) return tagCountsPromise;
 
@@ -887,4 +887,24 @@ export const ClickableTags = ({ tags = "", emptyText = "None set" }) => {
       ))}
     </div>
   );
+};
+
+const INTERNAL_TAGS = new Set(["delete", "hidden"]);
+
+export const getPublicTagDirectory = (counts = {}) => {
+  const synonymsByCanonical = {};
+
+  Object.entries(SYNONYM_MAP).forEach(([synonym, canonical]) => {
+    if (INTERNAL_TAGS.has(canonical)) return;
+    if (!synonymsByCanonical[canonical]) {
+      synonymsByCanonical[canonical] = [];
+    }
+    synonymsByCanonical[canonical].push(synonym);
+  });
+
+  return CANONICAL_TAGS.filter((tag) => !INTERNAL_TAGS.has(tag)).map((tag) => ({
+    tag,
+    count: counts[tag] || 0,
+    synonyms: synonymsByCanonical[tag] || [],
+  }));
 };
