@@ -102,7 +102,7 @@ export const MediaItem = ({
                             height: "30%",
                             width: "auto",
                             aspectRatio: "1/1",
-                            pointerEvents: "none"
+                            pointerEvents: "none",
                         }}
                     >
                         <span style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", color: "#fff" }}>
@@ -134,7 +134,7 @@ export const MediaItem = ({
                             fontSize: ".8rem",
                             lineHeight: "1.1",
                             cursor: "pointer",
-                            zIndex: 2
+                            zIndex: 2,
                         }}
                     >
                         {showTags ? "X" : `Show ${itemTags.length} tags`}
@@ -161,7 +161,7 @@ export const MediaItem = ({
                         padding: "4px",
                         textAlign: "left",
                         zIndex: 30,
-                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.85)"
+                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.85)",
                         fontSize: "1rem",
                     }}
                 >
