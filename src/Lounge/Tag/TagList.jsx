@@ -40,8 +40,8 @@ export default function TagList() {
       style={{
         display: "block",
         maxWidth: "900px",
+        width: "min-content"
         margin: "0 auto",
-        padding: "12px",
         textAlign: "left",
       }}
     >
@@ -63,11 +63,8 @@ export default function TagList() {
       {/* Filter & Sort Controls */}
       <div
         style={{
-          display: "flex",
-          flexWrap: "wrap",
           gap: "8px",
           alignItems: "center",
-          margin: "12px 0",
         }}
       >
         <input
@@ -76,8 +73,6 @@ export default function TagList() {
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           style={{
-            flex: "1 1 240px",
-            padding: "8px",
             fontSize: "1em",
             borderRadius: "8px",
             border: "1px solid #ccc",
@@ -91,7 +86,7 @@ export default function TagList() {
           onClick={() =>
             setSortBy((prev) => (prev === "count" ? "alpha" : "count"))
           }
-          style={{ padding: "8px 12px", cursor: "pointer" }}
+          style={{cursor: "pointer" }}
         >
           Sort: {sortBy === "count" ? "Most Used" : "A–Z"}
         </button>
@@ -110,8 +105,6 @@ export default function TagList() {
                 display: "block",
                 border: "1px dashed #555",
                 borderRadius: "8px",
-                padding: "8px 10px",
-                marginBottom: "6px",
                 background: "#111",
               }}
             >
@@ -121,24 +114,23 @@ export default function TagList() {
                   color: "#7abdff",
                   textDecoration: "none",
                   fontWeight: "bold",
-                  fontSize: "1.05em",
+                  fontSize: "1.0em",
                   height: "auto",
                 }}
               >
                 {tag} ({count})
-              </a>
-
+              </a><br/>
+<div>
               {synonyms.length > 0 && (
                 <span
                   style={{
                     color: "#aaa",
-                    fontSize: "0.9em",
-                    marginLeft: "10px",
+                    fontSize: "0.7em",
                   }}
                 >
                   also: {synonyms.join(", ")}
                 </span>
-              )}
+              )}</div>
             </div>
           ))}
         </div>
