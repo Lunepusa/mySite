@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useAuth, apiFetch } from "../Profile/Auth.jsx";
-import { galleryHeader as GalleryHeader } from "./Media/galleryHeader.jsx";
-import { updateMedia as UpdateMedia } from "./Media/updateMedia.jsx";
-import { fullscreen as Fullscreen } from "./Media/fullscreen.jsx";
-import { dayHeader as DayHeader } from "./Media/dayHeader.jsx";
-import { mediaItem as MediaItem } from "./Media/mediaItem.jsx";
+import { GalleryHeader } from "./Media/galleryHeader.jsx";
+import { UpdateMedia } from "./Media/updateMedia.jsx";
+import {  Fullscreen } from "./Media/fullscreen.jsx";
+import {  DayHeader } from "./Media/dayHeader.jsx";
+import {MediaItem } from "./Media/mediaItem.jsx";
 import { mediaGroups } from "./Media/mediaGroups.jsx";
 import { sortDates } from "./Media/sortDates.jsx";
 
