@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth, apiFetch } from "../Profile/Auth.jsx";
-import { ClickableTags } from "../Lounge/Tag/tags.jsx";
+import {
+  ClickableTags,
+  FEATURED_STANDARD_TAGS,
+  STANDARD_MENU_TAGS,
+  FEATURED_PREP_TAGS,
+  PREP_MENU_TAGS,
+  searchTags,
+  TAG_BY_NAME,
+} from "../Lounge/Tag/tags.jsx";
 import { TabButton } from "../Utility/TabButton.jsx";
 import { SelectionButton } from "../Utility/SelectionButton.jsx";
 import { KinkPill } from "../Utility/KinkPill.jsx";
@@ -18,11 +26,7 @@ import {
   callvanMax,
   sextvanMax,
 } from "./pricing.jsx";
-import {
-  standardActivities,
-  prepActivities,
-  getDynamicPlaceholder,
-} from "./customOptions.jsx";
+import { getDynamicPlaceholder } from "./customOptions.jsx";
 
 export function CustomQuiz() {
   const { isLoggedIn } = useAuth();
@@ -44,6 +48,8 @@ export function CustomQuiz() {
 
   const [showAllStandard, setShowAllStandard] = useState(false);
   const [showAllPrep, setShowAllPrep] = useState(false);
+  const [standardQuery, setStandardQuery] = useState("");
+  const [prepQuery, setPrepQuery] = useState("");
 
   // --- DYNAMIC CONTENT LIMITS ---
   let contentMinutes = quantity;
@@ -170,9 +176,24 @@ export function CustomQuiz() {
   }, [category, subType, quantity, isExclusive, selectedPrep.length]);
 
   const visibleStandard = showAllStandard
-    ? standardActivities
-    : standardActivities.slice(0, 5);
-  const visiblePrep = showAllPrep ? prepActivities : prepActivities.slice(0, 5);
+    ? standardQuery.trim()
+      ? searchTags(standardQuery).filter(
+          (tag) =>
+            !TAG_BY_NAME[tag]?.internal &&
+            TAG_BY_NAME[tag]?.menuType === "standard",
+        )
+      : STANDARD_MENU_TAGS
+    : Array.from(new Set([...FEATURED_STANDARD_TAGS, ...selectedStandard]));
+
+  const visiblePrep = showAllPrep
+    ? prepQuery.trim()
+      ? searchTags(prepQuery).filter(
+          (tag) =>
+            !TAG_BY_NAME[tag]?.internal &&
+            TAG_BY_NAME[tag]?.menuType === "prep",
+        )
+      : PREP_MENU_TAGS
+    : Array.from(new Set([...FEATURED_PREP_TAGS, ...selectedPrep]));
 
   // --- SUBMISSION STATES ---
   if (submitStatus === "custom") {
@@ -418,6 +439,23 @@ export function CustomQuiz() {
         </h3>
 
         <h4>Standard (Free!)</h4>
+        {showAllStandard && (
+          <div style={{ marginBottom: "8px" }}>
+            <input
+              type="text"
+              value={standardQuery}
+              onChange={(e) => setStandardQuery(e.target.value)}
+              placeholder="Search standard tags or synonyms..."
+              style={{
+                width: "90%",
+                padding: "6px",
+                background: "#222",
+                border: "1px solid #444",
+                color: "#fff",
+              }}
+            />
+          </div>
+        )}
         <div>
           {visibleStandard.map((kink) => (
             <KinkPill
@@ -431,11 +469,19 @@ export function CustomQuiz() {
               onClick={() => toggleKink(kink, "standard")}
             />
           ))}
+          {showAllStandard && visibleStandard.length === 0 && (
+            <p style={{ color: "#aaa" }}>No matching standard tags.</p>
+          )}
           <button
             className="button"
-            onClick={() => setShowAllStandard(!showAllStandard)}
+            onClick={() => {
+              if (showAllStandard) setStandardQuery("");
+              setShowAllStandard(!showAllStandard);
+            }}
           >
-            {showAllStandard ? "Hide" : `All (${standardActivities.length})...`}
+            {showAllStandard
+              ? "Hide"
+              : `All (${STANDARD_MENU_TAGS.length})...`}
           </button>
         </div>
         <br />
@@ -444,6 +490,23 @@ export function CustomQuiz() {
           Extra Set up or Clean up Needed (+$
           {QTY.EXTRA_PREP_TAG_MINS * (QTY.PREPOST_HOURLY / 60)} each)
         </h4>
+        {showAllPrep && (
+          <div style={{ marginBottom: "8px" }}>
+            <input
+              type="text"
+              value={prepQuery}
+              onChange={(e) => setPrepQuery(e.target.value)}
+              placeholder="Search setup/cleanup tags or synonyms..."
+              style={{
+                width: "90%",
+                padding: "6px",
+                background: "#222",
+                border: "1px solid #444",
+                color: "#fff",
+              }}
+            />
+          </div>
+        )}
         <div>
           {visiblePrep.map((kink) => (
             <KinkPill
@@ -456,11 +519,17 @@ export function CustomQuiz() {
               onClick={() => toggleKink(kink, "prep")}
             />
           ))}
+          {showAllPrep && visiblePrep.length === 0 && (
+            <p style={{ color: "#aaa" }}>No matching setup/cleanup tags.</p>
+          )}
           <button
             className="button"
-            onClick={() => setShowAllPrep(!showAllPrep)}
+            onClick={() => {
+              if (showAllPrep) setPrepQuery("");
+              setShowAllPrep(!showAllPrep);
+            }}
           >
-            {showAllPrep ? "Hide" : `All (${prepActivities.length})...`}
+            {showAllPrep ? "Hide" : `All (${PREP_MENU_TAGS.length})...`}
           </button>
         </div>
 

@@ -1,36 +1,4 @@
-export const standardActivities = [
-  "Sex Toy",
-  "Specific Outfit",
-  "Roleplay",
-  "Femdom (I Dominate)",
-  "Doggystyle",
-  "Ramblefap",
-  "lovense(not x-machine)",
-  "Lingerie",
-  "Day Clothes",
-  "Nude",
-  "Submissive (I Submit)",
-  "Humiliation",
-  "Pegging / Strap-On",
-  "Riding",
-  "Missionary",
-  "Blowjob",
-  "Tit Job",
-  "Edging",
-  "Teasing",
-];
 
-export const prepActivities = [
-  "Extra Camera Angle",
-  "self Bondage",
-  "Piss",
-  "Anal",
-  "Fake Cum",
-  "oil",
-  "Editing",
-  "Custom Editing",
-  "Sex Machine",
-];
 
 export const getDynamicPlaceholder = (selectedTags = []) => {
   const prompts = [
