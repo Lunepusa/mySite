@@ -51,7 +51,7 @@ export async function share(request, env) {
     binds.push(shareLink.target_value);
   }
 
-  query += " ORDER BY created_date DESC, id DESC LIMIT 100";
+  query += " ORDER BY created_date DESC, id DESC";
 
   const mediaList = await db
     .prepare(query)
