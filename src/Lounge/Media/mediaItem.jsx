@@ -62,9 +62,9 @@ export const MediaItem = ({
                 style={{
                     display: "block",
                     textAlign: "center",
-                    minHeight: "20dvh",
-                    height: "30dvh",
-                    maxHeight: "40dvh",
+                    minHeight: "15dvh",
+                    height: "20dvh",
+                    maxHeight: "30dvh",
                     width: "fit-content",
                     background: "#000",
                     borderRadius: "12px",
