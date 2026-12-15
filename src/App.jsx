@@ -22,7 +22,8 @@ import { useAuth, apiFetch } from "./Profile/Auth.jsx";
 import Lounge from "./Lounge/Lounge.jsx";
 import Profile from "./Profile/Profile.jsx";
 import ShareView from "./ShareView.jsx";
-import ErrorUI from "./ErrorUI.jsx"
+import ErrorUI from "./ErrorUI.jsx";
+import Suggestions from "./Suggestions.jsx";
 
 const SmartSearchRedirector = () => {
   const location = useLocation();
@@ -106,6 +107,7 @@ export default function App() {
           <Route path="/Profile" element={<Profile />} />
           <Route path="/share/:token" element={<ShareView />} />
           <Route path="/tags" element={<TagList />} />
+          <Route path="/suggestions" element={<Suggestions />} />
           <Route path="*" element={<SmartSearchRedirector />} />
           <Route path="/shh" element={<Shh />} />
         </Routes>

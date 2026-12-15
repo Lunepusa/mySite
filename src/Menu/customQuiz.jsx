@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { useAuth } from "../Profile/Auth.jsx";
+import { Link } from "react-router-dom";
+import { useAuth, apiFetch } from "../Profile/Auth.jsx";
 import { ClickableTags } from "../Lounge/Tag/tags.jsx";
 import { TabButton } from "../Utility/TabButton.jsx";
 import { SelectionButton } from "../Utility/SelectionButton.jsx";
@@ -34,6 +35,9 @@ export function CustomQuiz() {
   const [submitStatus, setSubmitStatus] = useState("idle");
   const [showEmailWarning, setShowEmailWarning] = useState(false);
   const [pendingSubmission, setPendingSubmission] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [lastSubmittedTags, setLastSubmittedTags] = useState("");
 
   const [category, setCategory] = useState("custom");
   const [subType, setSubType] = useState("video");
@@ -79,19 +83,61 @@ export function CustomQuiz() {
     }
   };
 
+  const executeSubmission = async (type) => {
+    setSubmitError("");
+    if (type === "custom") {
+      setSubmitStatus("custom");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const combinedTags = [...selectedStandard, ...selectedPrep];
+      const res = await apiFetch("/submit-suggestion", {
+        method: "POST",
+        body: JSON.stringify({
+          tags: combinedTags,
+          description,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Could not submit suggestion.");
+      }
+
+      setLastSubmittedTags(combinedTags.join(","));
+      setDescription("");
+      setSelectedStandard([]);
+      setSelectedPrep([]);
+      setSubmitStatus("suggestion");
+    } catch (err) {
+      setSubmitError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleAttemptSubmit = (type) => {
-    if (!hasEmail) {
+    setSubmitError("");
+    if (type === "suggestion" && !description.trim() && currentKinksCount === 0) {
+      setSubmitError("Add a short description or select at least one tag first!");
+      return;
+    }
+
+    if (isLoggedIn && !hasEmail) {
       setPendingSubmission(type);
       setShowEmailWarning(true);
     } else {
-      setSubmitStatus(type);
+      executeSubmission(type);
     }
   };
 
   const confirmSubmit = () => {
+    const type = pendingSubmission;
     setShowEmailWarning(false);
-    setSubmitStatus(pendingSubmission);
     setPendingSubmission(null);
+    executeSubmission(type);
   };
 
   // --- FEED THE ENGINE ---
@@ -163,8 +209,8 @@ export function CustomQuiz() {
           notify you.
         </p>
         <div>
-          <button className="button" onClick={confirmSubmit}>
-            Submit Anyway
+          <button className="button" onClick={confirmSubmit} disabled={isSubmitting}>
+            {isSubmitting ? "Submitting..." : "Submit Anyway"}
           </button>
           <button className="button" onClick={() => setShowEmailWarning(false)}>
             Go Back
@@ -191,31 +237,27 @@ export function CustomQuiz() {
   }
 
   if (submitStatus === "suggestion") {
-    const combinedTags = [...selectedStandard, ...selectedPrep].join(",");
     return (
       <section>
         <h2>Suggestion Added!</h2>
         <p>
-          Thanks for submitting! I use this box for inspiration. If I ever end
-          up making this concept, you'll be the first to get an email
-          notification!
+          Thanks for submitting! I use the suggestion box for inspiration when
+          deciding what to make next.
         </p>
         <div>
-          <button className="button">Vote on other Suggestions</button>
+          <Link to="/suggestions" className="button" style={{ height: "auto" }}>
+            Vote on other Suggestions
+          </Link>
           <div>
             <p>See what I already have with these tags:</p>
             <ClickableTags
-              tags={combinedTags}
+              tags={lastSubmittedTags}
               emptyText="No specific tags selected."
             />
           </div>
           <button
             className="button"
-            onClick={() => {
-              setSubmitStatus("idle");
-              setSelectedStandard([]);
-              setSelectedPrep([]);
-            }}
+            onClick={() => setSubmitStatus("idle")}
           >
             Build Another Request
           </button>
@@ -491,6 +533,24 @@ export function CustomQuiz() {
         <h2>${estimate.toFixed(0)}</h2>
         <p>*Subject to review and final invoice.</p>
         <br />
+
+        {/* Free Public Suggestion Button (available to everyone) */}
+        <button
+          className="button"
+          disabled={isSubmitting}
+          onClick={() => handleAttemptSubmit("suggestion")}
+        >
+          {isSubmitting
+            ? "Submitting Idea..."
+            : "Add to Public Suggestion Box (Free)"}
+        </button>
+        <Link to="/suggestions" className="button" style={{ height: "auto" }}>
+          View & Vote on Suggestions
+        </Link>
+        {submitError && <p className="notice">{submitError}</p>}
+        <br />
+
+        {/* Paid Custom Request (requires login) */}
         {isLoggedIn ? (
           <>
             <button
@@ -502,27 +562,23 @@ export function CustomQuiz() {
                 ? "Join Priority Waitlist"
                 : "Request this Custom"}
             </button>
-            <button
-              className="button disabled"
-              disabled={true}
-              onClick={() => handleAttemptSubmit("suggestion")}
-            >
-              Add to Public Suggestion Box (Free)
-            </button>
             <br />
             <p className="notice">
-              *Submissions are temporarily disabled while I connect the new
-              backend!
+              *Paid custom requests are temporarily disabled while I connect the
+              new backend!
             </p>
             <br />
           </>
         ) : (
           <div>
             <p>
-              Log in or create an account to submit requests and suggestions!
+              Log in or create an account to request a paid custom or vote on
+              suggestions!
             </p>
             <br />
-            <button className="button">Sign In / Register</button>
+            <Link to="/Profile" className="button" style={{ height: "auto" }}>
+              Sign In / Register
+            </Link>
           </div>
         )}
       </div>

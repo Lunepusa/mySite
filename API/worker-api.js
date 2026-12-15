@@ -32,6 +32,10 @@ import { uploadComplete } from "./Media/UploadComplete.js";
 import { getTagSuggestions } from "./Media/GetTagSuggestions.js";
 import { reviewTagSuggestion } from "./Media/ReviewTagSuggestions.js";
 import { suggestTags } from "./Media/SuggestTags.js"
+import { getSuggestions } from "./Media/GetSuggestions.js";
+import { submitSuggestion } from "./Media/SubmitSuggestion.js";
+import { updateSuggestion } from "./Media/UpdateSuggestion.js";
+import { voteSuggestion } from "./Media/VoteSuggestion.js";
 
 // Root
 
@@ -76,7 +80,11 @@ const staticRoutes = {
   '/test-gmail-token': testGmailToken,
     '/admin-update-user': updateUser,
   '/upload-batch': uploadBatch,
-  '/upload-complete': uploadComplete
+  '/upload-complete': uploadComplete,
+  '/get-suggestions': getSuggestions,
+  '/submit-suggestion': submitSuggestion,
+  '/update-suggestion': updateSuggestion,
+  '/vote-suggestion': voteSuggestion,
 };
 
 export default {
