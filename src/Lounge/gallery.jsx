@@ -84,7 +84,7 @@ const gallery = () => {
       try {
         const params = new URLSearchParams({
           offset: targetOffset.toString(),
-          limit: "50",
+          limit: "100",
           sort: sortToUse,
         });
         if (queryToUse?.trim()) params.append("q", queryToUse);
@@ -92,7 +92,7 @@ const gallery = () => {
         const res = await apiFetch(`/media?${params.toString()}`);
         const data = await res.json();
 
-        hasMoreRef.current = data.media.length === 50;
+        hasMoreRef.current = data.media.length === 100;
         offsetRef.current = targetOffset + data.media.length;
 
         setMedia((prev) => (targetOffset === 0 ? data.media : [...prev, ...data.media]));
