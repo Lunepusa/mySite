@@ -25,16 +25,9 @@ import {
 } from "./customOptions.jsx";
 
 export function CustomQuiz() {
-  const { isLoggedIn, savedPairs } = useAuth();
-  const hasEmail =
-    savedPairs &&
-    savedPairs.some(
-      (pair) => pair.platform && pair.platform.toLowerCase() === "email",
-    );
+  const { isLoggedIn } = useAuth();
 
   const [submitStatus, setSubmitStatus] = useState("idle");
-  const [showEmailWarning, setShowEmailWarning] = useState(false);
-  const [pendingSubmission, setPendingSubmission] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [lastSubmittedTags, setLastSubmittedTags] = useState("");
@@ -83,10 +76,16 @@ export function CustomQuiz() {
     }
   };
 
-  const executeSubmission = async (type) => {
+  const handleAttemptSubmit = async (type) => {
     setSubmitError("");
+
     if (type === "custom") {
       setSubmitStatus("custom");
+      return;
+    }
+
+    if (!description.trim() && currentKinksCount === 0) {
+      setSubmitError("Add a short description or select at least one tag first!");
       return;
     }
 
@@ -116,28 +115,6 @@ export function CustomQuiz() {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleAttemptSubmit = (type) => {
-    setSubmitError("");
-    if (type === "suggestion" && !description.trim() && currentKinksCount === 0) {
-      setSubmitError("Add a short description or select at least one tag first!");
-      return;
-    }
-
-    if (isLoggedIn && !hasEmail) {
-      setPendingSubmission(type);
-      setShowEmailWarning(true);
-    } else {
-      executeSubmission(type);
-    }
-  };
-
-  const confirmSubmit = () => {
-    const type = pendingSubmission;
-    setShowEmailWarning(false);
-    setPendingSubmission(null);
-    executeSubmission(type);
   };
 
   // --- FEED THE ENGINE ---
@@ -198,28 +175,6 @@ export function CustomQuiz() {
   const visiblePrep = showAllPrep ? prepActivities : prepActivities.slice(0, 5);
 
   // --- SUBMISSION STATES ---
-  if (showEmailWarning) {
-    return (
-      <section>
-        <h2 className="notice">⚠️ Missing Email</h2>
-        <p>
-          You don't have an email associated with your account. While it's not
-          required, it may make it harder for me to notify you when your content
-          is ready or if I have questions! It will mean I can't automatically
-          notify you.
-        </p>
-        <div>
-          <button className="button" onClick={confirmSubmit} disabled={isSubmitting}>
-            {isSubmitting ? "Submitting..." : "Submit Anyway"}
-          </button>
-          <button className="button" onClick={() => setShowEmailWarning(false)}>
-            Go Back
-          </button>
-        </div>
-      </section>
-    );
-  }
-
   if (submitStatus === "custom") {
     return (
       <section>
@@ -551,7 +506,7 @@ export function CustomQuiz() {
         <br />
 
         {/* Paid Custom Request (requires login) */}
-        {isLoggedIn ? (
+        {/*{isLoggedIn ? (
           <>
             <button
               className="button disabled"
@@ -580,7 +535,7 @@ export function CustomQuiz() {
               Sign In / Register
             </Link>
           </div>
-        )}
+        )}*/}
       </div>
     </section>
   );
