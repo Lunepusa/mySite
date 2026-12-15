@@ -435,8 +435,9 @@ export function CustomQuiz() {
 
       <div style={{ border: "1px white dashed", borderRadius: "5%" }}>
         <h3>
-          Select up to {maxKinks} tags. ({currentKinksCount}/{maxKinks} selected)
+          Select up to {maxKinks} tags to be the focus. ({currentKinksCount}/{maxKinks} selected)
         </h3>
+        <p> non selected standard tags may still be included, but its not guarenteed</p>
 
         <h4>Standard (Free!)</h4>
         {showAllStandard && (
@@ -487,7 +488,7 @@ export function CustomQuiz() {
         <br />
 
         <h4>
-          Extra Set up or Clean up Needed (+$
+          Extra Set up or Clean up Needed, or not allowed on many adult platforms (+$
           {QTY.EXTRA_PREP_TAG_MINS * (QTY.PREPOST_HOURLY / 60)} each)
         </h4>
         {showAllPrep && (
