@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth, apiFetch, R2_PUBLIC_URL } from "src/Profile/Auth.jsx";
 import { ClickableTags } from "src/Lounge/Tag/tags.jsx";
 import { getTagsArray } from "src/Lounge/Tag/getTagsArray.jsx";
@@ -7,33 +7,59 @@ import { TagSuggester } from "src/Lounge/Tag/TagSuggester.jsx";
 export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => {
     const { isAdmin, user, hasAccessForDate } = useAuth();
     const [showTags, setShowTags] = useState(false);
-    
-    // Tracks whether the modal was closed via the browser back button/swipe
-    const closedByBackRef = useRef(false);
-    // Tracks whether a tag link was clicked so we don't overwrite the new URL hash
-    const closedByTagClickRef = useRef(false);
 
+    const closeFullscreenRef = useRef(closeFullscreen);
+    const pushedHistoryRef = useRef(false);
+    const isClosingRef = useRef(false);
+
+    // Keep the latest closeFullscreen without re-running the history effect
     useEffect(() => {
-        // 1. Push a history entry when Fullscreen opens
-        window.history.pushState({ fullscreenOpen: true }, "", window.location.href);
+        closeFullscreenRef.current = closeFullscreen;
+    }, [closeFullscreen]);
+
+    // Push exactly ONE history entry when Fullscreen mounts
+    useEffect(() => {
+        isClosingRef.current = false;
+
+        try {
+            if (!window.history.state?.fullscreenOpen) {
+                window.history.pushState(
+                    { ...window.history.state, fullscreenOpen: true },
+                    "",
+                    window.location.href
+                );
+            }
+            pushedHistoryRef.current = true;
+        } catch (err) {
+            pushedHistoryRef.current = false;
+        }
 
         const handlePopState = () => {
-            closedByBackRef.current = true;
-            closeFullscreen();
+            pushedHistoryRef.current = false;
+            isClosingRef.current = true;
+            closeFullscreenRef.current();
         };
 
         window.addEventListener("popstate", handlePopState);
 
         return () => {
             window.removeEventListener("popstate", handlePopState);
-            // 2. If closed via UI ('x', backdrop, Escape) instead of Back button,
-            // clean up the dummy history entry so the user isn't stuck on a dead history step.
-            // (Skip this if a tag link was clicked, as ClickableTags just pushed a new hash).
-            if (!closedByBackRef.current && !closedByTagClickRef.current && window.history.state?.fullscreenOpen) {
-                window.history.back();
-            }
         };
-    }, [closeFullscreen]);
+    }, []);
+
+    // Used for UI closes ('x' button and backdrop)
+    const handleUiClose = useCallback(() => {
+        if (isClosingRef.current) return;
+        isClosingRef.current = true;
+
+        if (pushedHistoryRef.current && window.history.state?.fullscreenOpen) {
+            pushedHistoryRef.current = false;
+            // Let popstate fire closeFullscreenRef.current() so history and UI stay in sync
+            window.history.back();
+        } else {
+            closeFullscreenRef.current();
+        }
+    }, []);
 
     const currentIndex = media.findIndex(m => m.key === item.key);
     const hasAccess = hasAccessForDate(item.date);
@@ -60,7 +86,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
     return (
         <div
             style={{ position: "fixed", top: 0, left: 0, width: "100dvw", height: "100dvh", background: "rgba(0,0,0,0.95)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}
-            onClick={closeFullscreen}
+            onClick={handleUiClose}
         >
             {/* Top-left tag toggle button */}
             {itemTags.length > 0 && (
@@ -94,8 +120,9 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                     onClick={(e) => e.stopPropagation()}
                     onClickCapture={(e) => {
                         if (e.target.closest("a")) {
-                            closedByTagClickRef.current = true;
-                            closeFullscreen();
+                            isClosingRef.current = true;
+                            pushedHistoryRef.current = false;
+                            closeFullscreenRef.current();
                         }
                     }}
                     style={{
@@ -120,12 +147,24 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                 </div>
             )}
 
-            <div style={{ position: "absolute", right: "2%", top: "2%", fontSize: "3em", color: "#fff", cursor: "pointer", zIndex: "10" }} onClick={closeFullscreen}>
+            <div
+                style={{ position: "absolute", right: "2%", top: "2%", fontSize: "3em", color: "#fff", cursor: "pointer", zIndex: "10" }}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    handleUiClose();
+                }}
+            >
                 x
             </div>
             
             {currentIndex > 0 && (
-                <div style={{ position: "absolute", left: "2%", fontSize: "5em", color: "#fff", cursor: "pointer", zIndex: "10" }} onClick={e => { goPrev(); e.stopPropagation(); }}>
+                <div
+                    style={{ position: "absolute", left: "2%", fontSize: "5em", color: "#fff", cursor: "pointer", zIndex: "10" }}
+                    onClick={e => {
+                        e.stopPropagation();
+                        goPrev();
+                    }}
+                >
                     ‹-
                 </div>
             )}
@@ -166,7 +205,13 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
             </div>
 
             {currentIndex < media.length - 1 && (
-                <div style={{ position: "absolute", right: "2%", fontSize: "5em", color: "#fff", cursor: "pointer", zIndex: "10" }} onClick={e => { goNext(); e.stopPropagation(); }}>
+                <div
+                    style={{ position: "absolute", right: "2%", fontSize: "5em", color: "#fff", cursor: "pointer", zIndex: "10" }}
+                    onClick={e => {
+                        e.stopPropagation();
+                        goNext();
+                    }}
+                >
                     -›
                 </div>
             )}
