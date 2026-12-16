@@ -280,8 +280,10 @@ const gallery = () => {
           </div>
         )}
       </div>
+      <div style={{display:"block"}}>
       Dont see what you want? vote on or submit a suggestion!
        <SuggestionBox searchQuery={activeSearchQuery} searchMode />
+      </div>
     </>
   );
 };
