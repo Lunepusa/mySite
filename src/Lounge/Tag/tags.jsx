@@ -71,7 +71,7 @@ export const TAGS = [
   { tag: "day_clothes", category: "Clothing", synonyms: ["day clothes", "casual clothes"], menuType: "standard", featured: true },
   { tag: "body_jewelry", category: "Clothing", synonyms: ["piercing", "nipple piercing", "belly ring", "body chains"], menuType: "standard" },
   { tag: "nude", category: "Clothing", synonyms: [], menuType: "standard" },
-  { tag: "non_nude", category: "Clothing", synonyms: ["non nude", "non-nude", "clothed"], menuType:"standard" },
+  { tag: "SFW", category: "Clothing", synonyms: ["non nude", "non-nude", "clothed", "safe for work", "modest"], menuType:"standard" },
   { tag: "corset", category: "Clothing", synonyms: [], menuType: "standard" },
   { tag: "garter", category: "Clothing", synonyms: [], menuType: "standard" },
   { tag: "bodysuit", category: "Clothing", synonyms: [], menuType: null },
@@ -218,6 +218,7 @@ export const TAGS = [
 
   // Other / Meta
   { tag: "delete", category: "Other / Meta", synonyms: ["nopost", "remove"], menuType: null, internal: true },
+  { tag: "behind_the_scenes", category: "Other / Meta", synonyms: ["craft", "diy","hobbies", "personal"], menuType: null, internal: true },
   { tag: "photo", category: "Other / Meta", synonyms: ["picture", "pic"], menuType: null },
   { tag: "video", category: "Other / Meta", synonyms: ["vid"], menuType: null },
   { tag: "hidden", category: "Other / Meta", synonyms: ["hide"], menuType: null, internal: true },
