@@ -10,6 +10,8 @@ import { mediaGroups } from "./Media/mediaGroups.jsx";
 import { sortDates } from "./Media/sortDates.jsx";
 import { SuggestionBox } from "../Menu/SuggestionBox.jsx";
 import {CustomQuiz} from "src/Menu/customQuiz.jsx";
+import Collapse from "src/Utility/Collapse.jsx";
+
 const gallery = () => {
   const { isAdmin } = useAuth();
   const location = useLocation(); // NEW
