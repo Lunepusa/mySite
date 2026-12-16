@@ -65,7 +65,7 @@ export function SuggestionBox({ refreshKey = 0, searchQuery = "", searchMode = f
   const [suggestions, setSuggestions] = useState([]);
   const [sort, setSort] = useState("top");
   const [statusFilter, setStatusFilter] = useState(searchMode ? "all" : "open");
-  const [loading, setLoading] = useState(!searchMode);
+  const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
 
   // Per-card admin input drafts: { [id]: "note or /link" }
@@ -79,10 +79,11 @@ export function SuggestionBox({ refreshKey = 0, searchQuery = "", searchMode = f
   const isDateQuery = /^\d{8}$/.test(trimmedQuery);
   const hasActiveSearch = Boolean(trimmedQuery && !isDateQuery);
 
+  const statusToFetch = searchMode ? "all" : statusFilter;
+
   const loadSuggestions = useCallback(async () => {
     setLoading(true);
     try {
-      const statusToFetch = searchMode ? "all" : statusFilter;
       const params = new URLSearchParams({ status: statusToFetch });
       const res = await apiFetch(`/get-suggestions?${params.toString()}`);
       if (res.ok) {
@@ -95,20 +96,22 @@ export function SuggestionBox({ refreshKey = 0, searchQuery = "", searchMode = f
     } finally {
       setLoading(false);
     }
-  }, [searchMode, statusFilter]);
+  }, [statusToFetch]);
 
   useEffect(() => {
-    if (searchMode) {
-      if (!hasActiveSearch) return;
-      if (hasFetchedRef.current && lastRefreshKeyRef.current === refreshKey) return;
+    if (
+      searchMode &&
+      hasFetchedRef.current &&
+      lastRefreshKeyRef.current === refreshKey
+    ) {
+      return;
     }
     lastRefreshKeyRef.current = refreshKey;
     loadSuggestions();
-  }, [searchMode, hasActiveSearch, loadSuggestions, refreshKey]);
+  }, [searchMode, loadSuggestions, refreshKey]);
 
   const queryMatchedSuggestions = useMemo(() => {
-    if (!searchMode) return suggestions;
-    if (!hasActiveSearch) return [];
+    if (!searchMode || !hasActiveSearch) return suggestions;
     return suggestions.filter((item) => matchesGalleryQuery(item, trimmedQuery));
   }, [searchMode, hasActiveSearch, suggestions, trimmedQuery]);
 
@@ -196,12 +199,6 @@ export function SuggestionBox({ refreshKey = 0, searchQuery = "", searchMode = f
     }
   };
 
-  if (searchMode) {
-    if (!hasActiveSearch) return null;
-    if (loading && !hasFetchedRef.current) return null;
-    if (queryMatchedSuggestions.length === 0) return null;
-  }
-
   return (
     <div
       style={{
@@ -219,7 +216,9 @@ export function SuggestionBox({ refreshKey = 0, searchQuery = "", searchMode = f
     >
       {searchMode && (
         <h2 style={{ margin: "1% auto" }}>
-          Matching Suggestions ({queryMatchedSuggestions.length})
+          {hasActiveSearch
+            ? `Matching Suggestions (${queryMatchedSuggestions.length})`
+            : `Suggestions (${suggestions.length})`}
         </h2>
       )}
 
@@ -290,7 +289,9 @@ export function SuggestionBox({ refreshKey = 0, searchQuery = "", searchMode = f
         >
           <p>
             {searchMode
-              ? "No matching suggestions in this status!"
+              ? hasActiveSearch && queryMatchedSuggestions.length === 0
+                ? `No suggestions match "${trimmedQuery}" — submit it below!`
+                : "No matching suggestions in this status!"
               : "No suggestions in this view yet!"}
           </p>
         </section>
