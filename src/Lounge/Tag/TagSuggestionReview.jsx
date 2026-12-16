@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { apiFetch, R2_PUBLIC_URL } from "../../Profile/Auth.jsx";
+import { Fullscreen } from "../Media/fullscreen.jsx";
 
 export const TagSuggestionReview = ({ onReviewed }) => {
   const [suggestions, setSuggestions] = useState([]);
   const [contributors, setContributors] = useState([]);
   const [rewardAmount, setRewardAmount] = useState("0.05");
   const [loading, setLoading] = useState(true);
+  const [fullscreenKey, setFullscreenKey] = useState(null);
 
   const loadQueue = async () => {
     setLoading(true);
@@ -24,6 +26,45 @@ export const TagSuggestionReview = ({ onReviewed }) => {
   useEffect(() => {
     loadQueue();
   }, []);
+
+  // Map unique media items to the shape <Fullscreen /> expects
+  const mediaItems = useMemo(() => {
+    const byKey = new Map();
+    for (const s of suggestions) {
+      if (!s.object_key || byKey.has(s.object_key)) continue;
+      byKey.set(s.object_key, {
+        key: s.object_key,
+        isVideo: Boolean(s.file_type?.startsWith("video/")),
+        date: s.created_date,
+        tags: s.current_tags || "",
+      });
+    }
+    return Array.from(byKey.values());
+  }, [suggestions]);
+
+  const fullscreenItem = fullscreenKey
+    ? mediaItems.find((m) => m.key === fullscreenKey) || null
+    : null;
+
+  const closeFullscreen = useCallback(() => setFullscreenKey(null), []);
+
+  const goPrev = useCallback(() => {
+    setFullscreenKey((currentKey) => {
+      if (!currentKey) return null;
+      const idx = mediaItems.findIndex((m) => m.key === currentKey);
+      return idx > 0 ? mediaItems[idx - 1].key : currentKey;
+    });
+  }, [mediaItems]);
+
+  const goNext = useCallback(() => {
+    setFullscreenKey((currentKey) => {
+      if (!currentKey) return null;
+      const idx = mediaItems.findIndex((m) => m.key === currentKey);
+      return idx !== -1 && idx < mediaItems.length - 1
+        ? mediaItems[idx + 1].key
+        : currentKey;
+    });
+  }, [mediaItems]);
 
   const handleReview = async (id, action) => {
     const res = await apiFetch("/review-tag-suggestion", {
@@ -101,7 +142,25 @@ export const TagSuggestionReview = ({ onReviewed }) => {
                   background: "#111",
                 }}
               >
-                <a href={`/lounge#${s.created_date || ""}`}>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setFullscreenKey(s.object_key)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setFullscreenKey(s.object_key);
+                    }
+                  }}
+                  style={{
+                    position: "relative",
+                    width: "fit-content",
+                    margin: "0 auto 4px auto",
+                    cursor: "pointer",
+                    borderRadius: "6px",
+                    overflow: "hidden",
+                  }}
+                >
                   <img
                     src={thumb}
                     alt=""
@@ -109,11 +168,31 @@ export const TagSuggestionReview = ({ onReviewed }) => {
                       height: "90px",
                       width: "auto",
                       display: "block",
-                      margin: "0 auto 4px auto",
-                      borderRadius: "6px",
                     }}
                   />
-                </a>
+                  {isVideo && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "50%",
+                        left: "50%",
+                        transform: "translate(-50%, -50%)",
+                        background: "rgba(0,0,0,0.6)",
+                        borderRadius: "50%",
+                        width: "28px",
+                        height: "28px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#fff",
+                        fontSize: "0.85em",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      ▶
+                    </div>
+                  )}
+                </div>
                 <div style={{ fontSize: "0.85em" }}>
                   <strong style={{ color: "#7abdff" }}>+{s.tag}</strong>
                   <div style={{ fontSize: "0.8em", color: "#aaa" }}>
@@ -162,6 +241,16 @@ export const TagSuggestionReview = ({ onReviewed }) => {
             );
           })}
         </div>
+      )}
+
+      {fullscreenItem && (
+        <Fullscreen
+          item={fullscreenItem}
+          media={mediaItems}
+          closeFullscreen={closeFullscreen}
+          goPrev={goPrev}
+          goNext={goNext}
+        />
       )}
     </div>
   );
