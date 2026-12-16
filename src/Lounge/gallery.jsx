@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useLocation } from "react-router-dom"; // NEW
+import { useLocation } from "react-router-dom";
 import { useAuth, apiFetch } from "../Profile/Auth.jsx";
 import { GalleryHeader } from "./Media/galleryHeader.jsx";
 import { UpdateMedia } from "./Media/updateMedia.jsx";
@@ -7,14 +7,13 @@ import { Fullscreen } from "./Media/fullscreen.jsx";
 import { DayHeader } from "./Media/dayHeader.jsx";
 import { MediaItem } from "./Media/mediaItem.jsx";
 import { mediaGroups } from "./Media/mediaGroups.jsx";
-import { sortDates } from "./Media/sortDates.jsx";
 import { SuggestionBox } from "../Menu/SuggestionBox.jsx";
-import {CustomQuiz} from "src/Menu/customQuiz.jsx";
+import { CustomQuiz } from "src/Menu/customQuiz.jsx";
 import Collapse from "src/Utility/Collapse.jsx";
 
 const gallery = () => {
   const { isAdmin } = useAuth();
-  const location = useLocation(); // NEW
+  const location = useLocation();
 
   // --- State ---
   const [media, setMedia] = useState([]);
@@ -33,8 +32,8 @@ const gallery = () => {
   const loadingRef = useRef(false);
   const hasMoreRef = useRef(true);
   const loadMoreButtonRef = useRef(null);
-  const sortByRef = useRef(sortBy); // NEW
-  const lastSyncedQueryRef = useRef(null); // NEW
+  const sortByRef = useRef(sortBy);
+  const lastSyncedQueryRef = useRef(null);
 
   useEffect(() => {
     sortByRef.current = sortBy;
@@ -45,17 +44,30 @@ const gallery = () => {
   // --- Derived Data ---
   const displayGroups = useMemo(() => {
     if (isDateSort) {
+      const isOldest = sortBy === "oldest";
       const grouped = mediaGroups(media);
-      const dates = sortDates(grouped);
-      const orderedDates = sortBy === "oldest" ? [...dates].reverse() : dates;
+
+      const parseDate = (d) => {
+        if (!d || d === "Unknown") return null;
+        const n = parseInt(d, 10);
+        return Number.isNaN(n) ? null : n;
+      };
+
+      const orderedDates = Object.keys(grouped).sort((a, b) => {
+        const numA = parseDate(a);
+        const numB = parseDate(b);
+        if (numA === numB) return 0;
+        if (numA === null) return isOldest ? -1 : 1;
+        if (numB === null) return isOldest ? 1 : -1;
+        return isOldest ? numA - numB : numB - numA;
+      });
 
       return orderedDates.map((date) => {
-        const getT = (k) => k.split("/").pop().split("_")[1]?.split(".")[0] || "0";
-        const orderedItems = [...grouped[date].items].sort((a, b) =>
-          sortBy === "oldest"
-            ? getT(a.key).localeCompare(getT(b.key))
-            : getT(b.key).localeCompare(getT(a.key))
-        );
+        const orderedItems = [...grouped[date].items].sort((a, b) => {
+          if (a.key === b.key) return 0;
+          const cmp = a.key < b.key ? -1 : 1;
+          return isOldest ? cmp : -cmp;
+        });
         return {
           id: date,
           date,
@@ -84,6 +96,11 @@ const gallery = () => {
     return runs;
   }, [media, isDateSort, sortBy]);
 
+  const orderedMedia = useMemo(
+    () => displayGroups.flatMap((group) => group.items),
+    [displayGroups]
+  );
+
   // --- Core Logic ---
   const loadMoreGroups = useCallback(
     async (targetOffset, queryToUse, sortToUse = "newest", ignoreChecks = false) => {
@@ -106,7 +123,11 @@ const gallery = () => {
         hasMoreRef.current = data.media.length === 100;
         offsetRef.current = targetOffset + data.media.length;
 
-        setMedia((prev) => (targetOffset === 0 ? data.media : [...prev, ...data.media]));
+        setMedia((prev) => {
+          if (targetOffset === 0) return data.media;
+          const seen = new Set(prev.map((m) => m.key));
+          return [...prev, ...data.media.filter((m) => !seen.has(m.key))];
+        });
         setHasMore(hasMoreRef.current);
       } catch (err) {
         console.error("Load error:", err);
@@ -135,20 +156,20 @@ const gallery = () => {
     offsetRef.current = 0;
     hasMoreRef.current = true;
     setHasMore(true);
-    lastSyncedQueryRef.current = ""; // NEW
+    lastSyncedQueryRef.current = "";
     loadMoreGroups(0, "", sortBy, true);
     window.history.pushState(null, "", window.location.pathname);
   };
 
   const triggerSearch = (normalizedQuery) => {
-    const cleanQuery = normalizedQuery || ""; // NEW
+    const cleanQuery = normalizedQuery || "";
     setActiveSearchQuery(cleanQuery);
     setDisplayedQuery(cleanQuery || "(no terms)");
     setMedia([]);
     offsetRef.current = 0;
     hasMoreRef.current = true;
     setHasMore(true);
-    lastSyncedQueryRef.current = cleanQuery; // NEW
+    lastSyncedQueryRef.current = cleanQuery;
     loadMoreGroups(0, cleanQuery, sortBy, true);
 
     if (cleanQuery) {
@@ -162,15 +183,21 @@ const gallery = () => {
   const openFullscreen = (item) => setFullscreenItem(item);
   const closeFullscreen = () => setFullscreenItem(null);
   const goNext = () => {
-    const idx = media.findIndex((m) => m.key === fullscreenItem.key);
-    if (idx < media.length - 1) setFullscreenItem(media[idx + 1]);
+    if (!fullscreenItem) return;
+    const idx = orderedMedia.findIndex((m) => m.key === fullscreenItem.key);
+    if (idx !== -1 && idx < orderedMedia.length - 1) {
+      setFullscreenItem(orderedMedia[idx + 1]);
+    }
   };
   const goPrev = () => {
-    const idx = media.findIndex((m) => m.key === fullscreenItem.key);
-    if (idx > 0) setFullscreenItem(media[idx - 1]);
+    if (!fullscreenItem) return;
+    const idx = orderedMedia.findIndex((m) => m.key === fullscreenItem.key);
+    if (idx > 0) {
+      setFullscreenItem(orderedMedia[idx - 1]);
+    }
   };
 
-  // UPDATED: Initial Load + Sync URL hash (#date or #tag) to gallery search
+  // Initial Load + Sync URL hash (#date or #tag) to gallery search
   useEffect(() => {
     const readHashQuery = () => {
       const raw = window.location.hash.slice(1);
@@ -229,7 +256,7 @@ const gallery = () => {
       {fullscreenItem && (
         <Fullscreen
           item={fullscreenItem}
-          media={media}
+          media={orderedMedia}
           closeFullscreen={closeFullscreen}
           goPrev={goPrev}
           goNext={goNext}
@@ -282,12 +309,10 @@ const gallery = () => {
           </div>
         )}
       </div>
-      <div style={{display:"block"}}>
-       <SuggestionBox searchQuery={activeSearchQuery} searchMode />
-       < Collapse trigger={
-          <h2>dont see what you want? submit a new suggestion!</h2>
-          }>
-<CustomQuiz />
+      <div style={{ display: "block" }}>
+        <SuggestionBox searchQuery={activeSearchQuery} searchMode />
+        <Collapse trigger={<h2>dont see what you want? submit a new suggestion!</h2>}>
+          <CustomQuiz />
         </Collapse>
       </div>
     </>
