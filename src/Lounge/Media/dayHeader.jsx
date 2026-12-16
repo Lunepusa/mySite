@@ -87,7 +87,7 @@ export const DayHeader = ({ date, items, caption, media, setMedia }) => {
             </h3>
 
             <h4 style={{ textAlign: "center", fontSize: ".8em", verticalAlign: "baseline" }}>
-                {date}
+               <a href={`/lounge#${encodeURIComponent(date)}`}> {date}</a>
             </h4>
         </>
     );
