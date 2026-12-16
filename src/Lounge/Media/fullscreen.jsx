@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useAuth, apiFetch, R2_PUBLIC_URL } from "src/Profile/Auth.jsx";
 import { ClickableTags } from "src/Lounge/Tag/tags.jsx";
 import { getTagsArray } from "src/Lounge/Tag/getTagsArray.jsx";
@@ -7,7 +7,9 @@ import { TagSuggester } from "src/Lounge/Tag/TagSuggester.jsx";
 export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => {
     const { isAdmin, user, hasAccessForDate } = useAuth();
     const [showTags, setShowTags] = useState(false);
+    const [topBarHeight, setTopBarHeight] = useState(0);
 
+    const topBarRef = useRef(null);
     const closeFullscreenRef = useRef(closeFullscreen);
     const pushedHistoryRef = useRef(false);
     const isClosingRef = useRef(false);
@@ -16,6 +18,27 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
     useEffect(() => {
         closeFullscreenRef.current = closeFullscreen;
     }, [closeFullscreen]);
+
+    // Dynamically measure the top bar so we never have to hardcode its height
+    useLayoutEffect(() => {
+        const el = topBarRef.current;
+        if (!el) return;
+
+        const updateHeight = () => {
+            setTopBarHeight(Math.ceil(el.getBoundingClientRect().height));
+        };
+
+        updateHeight();
+
+        if (typeof ResizeObserver !== "undefined") {
+            const observer = new ResizeObserver(updateHeight);
+            observer.observe(el);
+            return () => observer.disconnect();
+        }
+
+        window.addEventListener("resize", updateHeight);
+        return () => window.removeEventListener("resize", updateHeight);
+    }, []);
 
     // Push exactly ONE history entry when Fullscreen mounts
     useEffect(() => {
@@ -91,8 +114,8 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
         bottom: 0,
         left: 0,
         margin: "auto",
-        maxWidth: "100%",
-        maxHeight: "100%",
+        maxWidth: "90%",
+        maxHeight: "90%",
         width: "auto",
         height: "auto",
         objectFit: "contain",
@@ -108,15 +131,24 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                 width: "100dvw",
                 height: "100dvh",
                 display: "block",
+                overflow: "hidden",
                 background: "rgba(0,0,0,0.95)",
                 zIndex: 1000
             }}
             onClick={handleUiClose}
         >
-            {/* Top block div: tag button, clickable date link, and close button */}
+            {/* Top block div: sizes automatically to whatever is inside it */}
             <div
+                ref={topBarRef}
                 style={{
-                  
+                    display: "block",
+                    position: "relative",
+                    width: "100%",
+                    boxSizing: "border-box",
+                    padding: "1%",
+                    paddingRight: "2.5rem",
+                    textAlign: "left",
+                    zIndex: 20
                 }}
             >
                 {itemTags.length > 0 && (
@@ -144,7 +176,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                     </button>
                 )}
 
-                {cleanDate && cleanDate && (
+                {cleanDate && (
                     <a
                         href={`/lounge#${encodeURIComponent(cleanDate)}`}
                         onClick={(e) => {
@@ -160,7 +192,8 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                             height: "auto",
                             color: "#7abdff",
                             textDecoration: "none",
-                            fontSize: "0.95rem"
+                            fontSize: "0.95rem",
+                          textDecoration: "none",
                         }}
                     >
                         Lunepusa.com/Lounge#{cleanDate}
@@ -170,14 +203,14 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                 <div
                     style={{
                         position: "absolute",
-                        right: "2%",
+                        right: "1%",
                         top: "50%",
                         transform: "translateY(-50%)",
-                        fontSize: "2.5rem",
+                        fontSize: "1.4rem",
                         lineHeight: 1,
                         color: "#fff",
                         cursor: "pointer",
-                        padding: "0 4px"
+                        padding: "0.25rem 0.5rem"
                     }}
                     onClick={(e) => {
                         e.stopPropagation();
@@ -206,7 +239,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                             maxWidth: "50vw",
                             minWidth: "min-content",
                             maxHeight: "55dvh",
-              
+                            overflowY: "auto",
                             background: "rgba(17, 17, 17, 0.95)",
                             border: "1px dashed #fff",
                             borderRadius: "8px",
@@ -222,12 +255,13 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                 )}
             </div>
 
-            {/* Bottom block div: media and prev/next arrows */}
+            {/* Bottom block div: fills whatever vertical space remains below the top bar */}
             <div
                 style={{
                     display: "block",
                     position: "relative",
-                    width: "95%",
+                    width: "100%",
+                    height: `calc(100dvh - ${topBarHeight}px)`,
                     textAlign: "center"
                 }}
             >
