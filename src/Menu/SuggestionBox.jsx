@@ -1,50 +1,130 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useAuth, apiFetch } from "../Profile/Auth.jsx";
-import { ClickableTags } from "../Lounge/Tag/tags.jsx";
+import { ClickableTags, getTagsArray, TAG_BY_NAME } from "../Lounge/Tag/tags.jsx";
 import Collapse from "../Utility/Collapse.jsx";
 import { LinkAndText } from "../Utility/ExtractLinkandText.jsx";
 
-export function SuggestionBox({ refreshKey = 0 }) {
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const descriptionHasPhrase = (descLower, phrase) => {
+  if (!phrase || !descLower) return false;
+  const p = phrase.toLowerCase().trim();
+  if (!p) return false;
+  if (p.length <= 3) {
+    return new RegExp(`\\b${escapeRegex(p)}\\b`, "i").test(descLower);
+  }
+  return descLower.includes(p);
+};
+
+const matchesGalleryQuery = (item, rawQuery) => {
+  if (!rawQuery || !rawQuery.trim()) return false;
+
+  const parts = rawQuery
+    .split("~")
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const positiveGroups = [];
+  const excludeTerms = [];
+
+  parts.forEach((part) => {
+    if (part.startsWith("-")) {
+      const excluded = part.slice(1).trim().toLowerCase();
+      if (excluded) excludeTerms.push(excluded);
+    } else {
+      const andTerms = part
+        .split("+")
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean);
+      if (andTerms.length > 0) positiveGroups.push(andTerms);
+    }
+  });
+
+  const tagsLower = getTagsArray(item.tags).map((t) => t.toLowerCase());
+  const descLower = (item.description || "").toLowerCase();
+
+  const termMatches = (term) => {
+    const spaced = term.replace(/_/g, " ");
+    const synonyms = TAG_BY_NAME?.[term]?.synonyms || [];
+
+    return (
+      tagsLower.some((t) => t === term || t.includes(term)) ||
+      descriptionHasPhrase(descLower, term) ||
+      (spaced !== term && descriptionHasPhrase(descLower, spaced)) ||
+      synonyms.some((syn) => descriptionHasPhrase(descLower, syn))
+    );
+  };
+
+  if (excludeTerms.some(termMatches)) return false;
+  if (positiveGroups.length === 0) return true;
+  return positiveGroups.some((andTerms) => andTerms.every(termMatches));
+};
+
+export function SuggestionBox({ refreshKey = 0, searchQuery = "", searchMode = false }) {
   const { isLoggedIn, isAdmin } = useAuth();
   const [suggestions, setSuggestions] = useState([]);
   const [sort, setSort] = useState("top");
-  const [statusFilter, setStatusFilter] = useState("open");
-  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState(searchMode ? "all" : "open");
+  const [loading, setLoading] = useState(!searchMode);
   const [notice, setNotice] = useState("");
 
   // Per-card admin input drafts: { [id]: "note or /link" }
   const [adminDrafts, setAdminDrafts] = useState({});
   const [busyId, setBusyId] = useState(null);
 
+  const hasFetchedRef = useRef(false);
+  const lastRefreshKeyRef = useRef(refreshKey);
+
+  const trimmedQuery = searchQuery.trim();
+  const isDateQuery = /^\d{8}$/.test(trimmedQuery);
+  const hasActiveSearch = Boolean(trimmedQuery && !isDateQuery);
+
   const loadSuggestions = useCallback(async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({ status: statusFilter });
+      const statusToFetch = searchMode ? "all" : statusFilter;
+      const params = new URLSearchParams({ status: statusToFetch });
       const res = await apiFetch(`/get-suggestions?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
         setSuggestions(data.suggestions || []);
+        hasFetchedRef.current = true;
       }
     } catch (err) {
       console.error("Failed to load suggestions:", err);
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, [searchMode, statusFilter]);
 
   useEffect(() => {
+    if (searchMode) {
+      if (!hasActiveSearch) return;
+      if (hasFetchedRef.current && lastRefreshKeyRef.current === refreshKey) return;
+    }
+    lastRefreshKeyRef.current = refreshKey;
     loadSuggestions();
-  }, [loadSuggestions, refreshKey]);
+  }, [searchMode, hasActiveSearch, loadSuggestions, refreshKey]);
+
+  const queryMatchedSuggestions = useMemo(() => {
+    if (!searchMode) return suggestions;
+    if (!hasActiveSearch) return [];
+    return suggestions.filter((item) => matchesGalleryQuery(item, trimmedQuery));
+  }, [searchMode, hasActiveSearch, suggestions, trimmedQuery]);
 
   const sortedSuggestions = useMemo(() => {
-    const copy = [...suggestions];
+    const copy =
+      searchMode && statusFilter !== "all"
+        ? queryMatchedSuggestions.filter((item) => item.status === statusFilter)
+        : [...queryMatchedSuggestions];
+
     if (sort === "top") {
       copy.sort((a, b) => b.vote_count - a.vote_count || b.id - a.id);
     } else {
       copy.sort((a, b) => b.id - a.id);
     }
     return copy;
-  }, [suggestions, sort]);
+  }, [searchMode, statusFilter, queryMatchedSuggestions, sort]);
 
   const handleVote = async (id) => {
     if (!isLoggedIn) {
@@ -116,8 +196,33 @@ export function SuggestionBox({ refreshKey = 0 }) {
     }
   };
 
+  if (searchMode) {
+    if (!hasActiveSearch) return null;
+    if (loading && !hasFetchedRef.current) return null;
+    if (queryMatchedSuggestions.length === 0) return null;
+  }
+
   return (
-    <div style={{ display: "block", width: "100%", textAlign: "center" }}>
+    <div
+      style={{
+        display: "block",
+        width: "100%",
+        textAlign: "center",
+        ...(searchMode
+          ? {
+              marginTop: "2%",
+              paddingTop: "1%",
+              borderTop: "1px dashed #555",
+            }
+          : {}),
+      }}
+    >
+      {searchMode && (
+        <h2 style={{ margin: "1% auto" }}>
+          Matching Suggestions ({queryMatchedSuggestions.length})
+        </h2>
+      )}
+
       {/* Sort & Status Filter Controls */}
       <div style={{ display: "block", width: "90%", margin: "1% auto" }}>
         <div style={{ display: "inline-block", margin: "1%" }}>
@@ -183,7 +288,11 @@ export function SuggestionBox({ refreshKey = 0 }) {
             border: "1px dashed #fff",
           }}
         >
-          <p>No suggestions in this view yet!</p>
+          <p>
+            {searchMode
+              ? "No matching suggestions in this status!"
+              : "No suggestions in this view yet!"}
+          </p>
         </section>
       ) : (
         sortedSuggestions.map((item) => (
