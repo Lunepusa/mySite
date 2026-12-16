@@ -9,7 +9,7 @@ import { MediaItem } from "./Media/mediaItem.jsx";
 import { mediaGroups } from "./Media/mediaGroups.jsx";
 import { sortDates } from "./Media/sortDates.jsx";
 import { SuggestionBox } from "../Menu/SuggestionBox.jsx";
-
+import {CustomQuiz} from "src/Menu/customQuiz.jsx";
 const gallery = () => {
   const { isAdmin } = useAuth();
   const location = useLocation(); // NEW
@@ -281,8 +281,12 @@ const gallery = () => {
         )}
       </div>
       <div style={{display:"block"}}>
-      Dont see what you want? vote on or submit a suggestion!
        <SuggestionBox searchQuery={activeSearchQuery} searchMode />
+       < Collapse trigger={
+          <h2>dont see what you want? submit a new suggestion!</h2>
+          }>
+<CustomQuiz />
+        </Collapse>
       </div>
     </>
   );
