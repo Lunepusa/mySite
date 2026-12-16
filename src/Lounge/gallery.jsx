@@ -8,6 +8,7 @@ import { DayHeader } from "./Media/dayHeader.jsx";
 import { MediaItem } from "./Media/mediaItem.jsx";
 import { mediaGroups } from "./Media/mediaGroups.jsx";
 import { sortDates } from "./Media/sortDates.jsx";
+import { SuggestionBox } from "../Menu/SuggestionBox.jsx";
 
 const gallery = () => {
   const { isAdmin } = useAuth();
@@ -279,6 +280,8 @@ const gallery = () => {
           </div>
         )}
       </div>
+      Dont see what you want? vote on or submit a suggestion!
+       <SuggestionBox searchQuery={activeSearchQuery} searchMode />
     </>
   );
 };
