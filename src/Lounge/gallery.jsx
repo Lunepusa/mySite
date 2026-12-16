@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useLocation } from "react-router-dom"; // NEW
 import { useAuth, apiFetch } from "../Profile/Auth.jsx";
 import { GalleryHeader } from "./Media/galleryHeader.jsx";
 import { UpdateMedia } from "./Media/updateMedia.jsx";
-import {  Fullscreen } from "./Media/fullscreen.jsx";
-import {  DayHeader } from "./Media/dayHeader.jsx";
-import {MediaItem } from "./Media/mediaItem.jsx";
+import { Fullscreen } from "./Media/fullscreen.jsx";
+import { DayHeader } from "./Media/dayHeader.jsx";
+import { MediaItem } from "./Media/mediaItem.jsx";
 import { mediaGroups } from "./Media/mediaGroups.jsx";
 import { sortDates } from "./Media/sortDates.jsx";
 
 const gallery = () => {
   const { isAdmin } = useAuth();
+  const location = useLocation(); // NEW
 
   // --- State ---
   const [media, setMedia] = useState([]);
@@ -28,6 +30,12 @@ const gallery = () => {
   const loadingRef = useRef(false);
   const hasMoreRef = useRef(true);
   const loadMoreButtonRef = useRef(null);
+  const sortByRef = useRef(sortBy); // NEW
+  const lastSyncedQueryRef = useRef(null); // NEW
+
+  useEffect(() => {
+    sortByRef.current = sortBy;
+  }, [sortBy]);
 
   const isDateSort = sortBy === "newest" || sortBy === "oldest";
 
@@ -124,21 +132,24 @@ const gallery = () => {
     offsetRef.current = 0;
     hasMoreRef.current = true;
     setHasMore(true);
+    lastSyncedQueryRef.current = ""; // NEW
     loadMoreGroups(0, "", sortBy, true);
     window.history.pushState(null, "", window.location.pathname);
   };
 
   const triggerSearch = (normalizedQuery) => {
-    setActiveSearchQuery(normalizedQuery);
-    setDisplayedQuery(normalizedQuery || "(no terms)");
+    const cleanQuery = normalizedQuery || ""; // NEW
+    setActiveSearchQuery(cleanQuery);
+    setDisplayedQuery(cleanQuery || "(no terms)");
     setMedia([]);
     offsetRef.current = 0;
     hasMoreRef.current = true;
     setHasMore(true);
-    loadMoreGroups(0, normalizedQuery, sortBy, true);
+    lastSyncedQueryRef.current = cleanQuery; // NEW
+    loadMoreGroups(0, cleanQuery, sortBy, true);
 
-    if (normalizedQuery) {
-      window.history.pushState(null, "", `#${encodeURIComponent(normalizedQuery)}`);
+    if (cleanQuery) {
+      window.history.pushState(null, "", `#${encodeURIComponent(cleanQuery)}`);
     } else {
       window.history.pushState(null, "", window.location.pathname);
     }
@@ -156,10 +167,37 @@ const gallery = () => {
     if (idx > 0) setFullscreenItem(media[idx - 1]);
   };
 
-  // Initial Load
+  // UPDATED: Initial Load + Sync URL hash (#date or #tag) to gallery search
   useEffect(() => {
-    loadMoreGroups(0, "", "newest", true);
-  }, [loadMoreGroups]);
+    const readHashQuery = () => {
+      const raw = window.location.hash.slice(1);
+      if (!raw) return "";
+      try {
+        return decodeURIComponent(raw).trim();
+      } catch {
+        return raw.trim();
+      }
+    };
+
+    const syncFromHash = () => {
+      const hashQuery = readHashQuery();
+      if (hashQuery === lastSyncedQueryRef.current) return;
+      lastSyncedQueryRef.current = hashQuery;
+
+      setSearchInput(hashQuery);
+      setActiveSearchQuery(hashQuery);
+      setDisplayedQuery(hashQuery);
+      setMedia([]);
+      offsetRef.current = 0;
+      hasMoreRef.current = true;
+      setHasMore(true);
+      loadMoreGroups(0, hashQuery, sortByRef.current, true);
+    };
+
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [location.hash, loadMoreGroups]);
 
   return (
     <>
