@@ -150,7 +150,7 @@ export const MediaItem = ({
                         top: "100%",
                         ...(alignRight ? { right: 0 } : { left: 0 }),
                         marginTop: "3px",
-                        width: "100%",
+                        width: "50vw",
                         MinWidth: "min-content",
                         boxSizing: "border-box",
                         background: "#111",
