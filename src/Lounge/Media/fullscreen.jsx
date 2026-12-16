@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth, apiFetch, R2_PUBLIC_URL } from "src/Profile/Auth.jsx";
 import { ClickableTags } from "src/Lounge/Tag/tags.jsx";
 import { getTagsArray } from "src/Lounge/Tag/getTagsArray.jsx";
@@ -8,6 +8,33 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
     const { isAdmin, user, hasAccessForDate } = useAuth();
     const [showTags, setShowTags] = useState(false);
     
+    // Tracks whether the modal was closed via the browser back button/swipe
+    const closedByBackRef = useRef(false);
+    // Tracks whether a tag link was clicked so we don't overwrite the new URL hash
+    const closedByTagClickRef = useRef(false);
+
+    useEffect(() => {
+        // 1. Push a history entry when Fullscreen opens
+        window.history.pushState({ fullscreenOpen: true }, "", window.location.href);
+
+        const handlePopState = () => {
+            closedByBackRef.current = true;
+            closeFullscreen();
+        };
+
+        window.addEventListener("popstate", handlePopState);
+
+        return () => {
+            window.removeEventListener("popstate", handlePopState);
+            // 2. If closed via UI ('x', backdrop, Escape) instead of Back button,
+            // clean up the dummy history entry so the user isn't stuck on a dead history step.
+            // (Skip this if a tag link was clicked, as ClickableTags just pushed a new hash).
+            if (!closedByBackRef.current && !closedByTagClickRef.current && window.history.state?.fullscreenOpen) {
+                window.history.back();
+            }
+        };
+    }, [closeFullscreen]);
+
     const currentIndex = media.findIndex(m => m.key === item.key);
     const hasAccess = hasAccessForDate(item.date);
     const itemTags = getTagsArray(item.tags);
@@ -67,6 +94,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                     onClick={(e) => e.stopPropagation()}
                     onClickCapture={(e) => {
                         if (e.target.closest("a")) {
+                            closedByTagClickRef.current = true;
                             closeFullscreen();
                         }
                     }}
@@ -75,7 +103,7 @@ export const Fullscreen = ({ item, media, closeFullscreen, goPrev, goNext }) => 
                         left: "2%",
                         top: "calc(2% + 40px)",
                         maxWidth: "25vw",
-                        MinWidth: "min-content",
+                        minWidth: "min-content",
                         maxHeight: "55dvh",
                         overflowY: "auto",
                         background: "rgba(17, 17, 17, 0.95)",
