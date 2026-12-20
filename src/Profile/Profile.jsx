@@ -3,9 +3,9 @@ import { useAuth, apiFetch, Login } from "./Auth.jsx";
 import Collapse from "../Utility/Collapse.jsx";
 import { TagSelect, searchTags, getTagsArray, ClickableTags } from "../Lounge/Tag/tags.jsx";
 import { TagSuggestionReview } from "../Lounge/Tag/TagSuggestionReview.jsx";
-import { NoticeList } from "./NoticeList.jsx";
-import { EmailNoticeSettings } from "./EmailNoticeSettings.jsx";
-import { NoticeAdmin } from "./NoticeAdmin.jsx";
+import { NoticeList } from "src/Profile/NoticeList.jsx";
+import { EmailNoticeSettings } from "src/Profile/EmailNoticeSettings.jsx";
+import { NoticeAdmin } from "src/Profile/NoticeAdmin.jsx";
 
 export const PaymentChecker = () => {
   const [platforms, setPlatforms] = useState([]);
