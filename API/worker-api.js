@@ -99,7 +99,7 @@ const staticRoutes = {
   '/create-notice': createNotice,
   '/delete-notice': deleteNotice,
   '/email-prefs': emailPrefs,
-  /send-email': sendemail,
+  '/send-email': sendemail,
   '/get-notices': getNotices,
 };
 
