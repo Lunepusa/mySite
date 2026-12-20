@@ -1,5 +1,5 @@
 import { getUser } from "../Auth/GetUser.js";
-import { sendNoticeEmails } from "./SendNoticeEmails.js";
+import { sendNoticeEmails } from "API/Auth/SendNoticeEmails.js";
 
 const isAdminUser = (user) =>
   Boolean(user && (user.is_admin || user.username?.toLowerCase() === "lunepusa"));
