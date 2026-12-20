@@ -15,11 +15,12 @@ const ALLOWED_NOTICE_TYPES = new Set([
 
 const escapeHtml = (str) =>
   String(str || "")
-    .replace(/&/g, "&")
-    .replace(/</g, "<")
-    .replace(/>/g, ">")
-    .replace(/"/g, """)
-    .replace(/'/g, "'");
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 
 function extractEmailFromPairs(rawPairs) {
   if (!rawPairs || typeof rawPairs !== "string") return "";
@@ -61,12 +62,15 @@ function parseNoticeMessage(raw, siteUrl) {
     return { href: toAbsoluteHref(trimmed), text: "" };
   }
 
-  const match = trimmed.match(/(https?:\/\/[^\s]+|\/[a-zA-Z0-9_-]+[^\s]*)/);
-  if (match) {
-    const href = toAbsoluteHref(match[0]);
-    const text = trimmed.replace(match[0], "").replace(/\s{2,}/g, " ").trim();
-    return { href, text };
-  }
+  const match = trimmed.match(
+  /(?:^|\s)(https?:\/\/[^\s]+|\/[a-zA-Z0-9_-]+[^\s]*)/
+);
+if (match) {
+  const href = toAbsoluteHref(match[1]);
+  const text = trimmed.replace(match[0], " ").replace(/\s{2,}/g, " ").trim();
+  return { href, text };
+}
+
 
   return { href: null, text: trimmed };
 }
