@@ -471,8 +471,8 @@ const Profile = () => {
             <Login />
           </div>
 
-          <EmailNoticeSettings />
-
+         {user?.username === "lunepusa" && ( <EmailNoticeSettings />
+)}
           <div style={{ marginTop: "1%" }}>
             <Collapse
               trigger={
