@@ -11,6 +11,7 @@ const ALLOWED_TOKENS = new Set([
   "suggestion_created",
   "tag_approved",
   "live_available",
+  "tag_rejected",
 ]);
 
 function parseSavedPairs(rawPairs) {
@@ -74,12 +75,6 @@ export async function emailPrefs(request, env) {
       finalTokens.unshift(selectedSummary);
     }
 
-    if (finalTokens.length > 0 && !email) {
-      return Response.json(
-        { error: "Enter an email address to enable email notices." },
-        { status: 400 }
-      );
-    }
 
     const existingPairs = parseSavedPairs(user.saved_payment_pairs);
     const otherPairs = existingPairs.filter(

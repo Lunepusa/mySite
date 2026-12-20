@@ -56,16 +56,8 @@ export function EmailNoticeSettings() {
 
   const hasEmail = email.trim().length > 0;
 
-  const handleEmailChange = (e) => {
-    const val = e.target.value;
-    setEmail(val);
-    if (!val.trim()) {
-      setSummaryFreq("");
-      setSuggestionCreated(false);
-      setTagApproved(false);
-      setTagRejected(false);
-      setLiveAvailable(false);
-    }
+ const handleEmailChange = (e) => {
+    setEmail(e.target.value);
   };
 
   const handleSave = async (e) => {
@@ -121,7 +113,7 @@ export function EmailNoticeSettings() {
       <h3 style={{ marginTop: 0 }}>Email Notices (All Off by Default)</h3>
 
       <label style={{ display: "block", marginBottom: "6px" }}>
-        Email address (optional — leave blank to disable all notices)
+        Email address (optional — leave blank to pause emails and keep your selections)
       </label>
       <input
         type="email"
@@ -136,7 +128,7 @@ export function EmailNoticeSettings() {
 
       {!hasEmail && (
         <p style={{ fontSize: "0.85em", color: "#aaa" }}>
-          Enter an email address above to opt into any email notices.
+          Add an email address above to receive notices. Any saved selections below stay paused until an email is entered.
         </p>
       )}
 

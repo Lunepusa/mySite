@@ -10,6 +10,7 @@ const ALLOWED_NOTICE_TYPES = new Set([
   "suggestion_created",
   "tag_approved",
   "live_available",
+  "tag_rejected",
 ]);
 
 const escapeHtml = (str) =>
