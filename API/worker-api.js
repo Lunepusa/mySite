@@ -16,6 +16,14 @@ import { tagPrefs } from "./Auth/TagPrefs.js"; //add to getUser
 import { updateUser } from "./Auth/UpdateUser.js";
 import { validateToken } from "./Auth/ValidateToken.js"; // 🛠️ Helper
 import { withCors } from "./Auth/WithCors.js"; // 🛠️ Helper
+import { emailPrefs } from "./Auth/EmailPrefs.js";
+import { sendemail } from "./Auth/SendEmail.js";
+
+// Notices
+import { clearNotice } from "./Notices/ClearNotice.js";
+import { createNotice } from "./Notices/CreateNotice.js";
+import { deleteNotice } from "./Notices/DeleteNotice.js";
+import { getNotices } from "./Notices/GetNotices.js";
 
 // Media
 import { bulkUpdate } from "./Media/BulkUpdate.js";
@@ -36,6 +44,8 @@ import { getSuggestions } from "./Media/GetSuggestions.js";
 import { submitSuggestion } from "./Media/SubmitSuggestion.js";
 import { updateSuggestion } from "./Media/UpdateSuggestion.js";
 import { voteSuggestion } from "./Media/VoteSuggestion.js";
+
+
 
 // Root
 
@@ -85,6 +95,12 @@ const staticRoutes = {
   '/submit-suggestion': submitSuggestion,
   '/update-suggestion': updateSuggestion,
   '/vote-suggestion': voteSuggestion,
+  '/clear-notice': clearNotice,
+  '/create-notice': createNotice,
+  '/delete-notice': deleteNotice,
+  '/email-prefs': emailPrefs,
+  /send-email': sendemail,
+  '/get-notices': getNotices,
 };
 
 export default {

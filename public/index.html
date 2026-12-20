@@ -23,13 +23,16 @@
     </script>
     <!-- website redirect-->
     <script>
-  if (window.location.hostname.endsWith('onrender.com'||'pages.dev')) {
-    const newUrl = 'https://lunepusa.com' + 
-      window.location.pathname + 
-      window.location.search + 
-      window.location.hash;
-    window.location.replace(newUrl);
-  }
+const host = window.location.hostname;
+
+if (host === "lunepusa.pages.dev" || host.endsWith(".onrender.com")) {
+  const newUrl =
+    "https://lunepusa.com" +
+    window.location.pathname +
+    window.location.search +
+    window.location.hash;
+  window.location.replace(newUrl);
+}
     </script>
     <!-- julee font function-->
  <link rel="preconnect" href="https://fonts.googleapis.com">
