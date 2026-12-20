@@ -28,12 +28,13 @@ const SUMMARY_OPTIONS = [
   { value: "summary_monthly", label: "Monthly" },
 ];
 
-function EmailNoticeSettings() {
+export function EmailNoticeSettings() {
   const { user, savedPairs, updateUserFields } = useAuth();
   const [email, setEmail] = useState("");
   const [summaryFreq, setSummaryFreq] = useState("");
   const [suggestionCreated, setSuggestionCreated] = useState(false);
   const [tagApproved, setTagApproved] = useState(false);
+  const [tagRejected, setTagRejected] = useState(false);
   const [liveAvailable, setLiveAvailable] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
@@ -58,7 +59,14 @@ function EmailNoticeSettings() {
   const handleEmailChange = (e) => {
     const val = e.target.value;
     setEmail(val);
-
+    if (!val.trim()) {
+      setSummaryFreq("");
+      setSuggestionCreated(false);
+      setTagApproved(false);
+      setTagRejected(false);
+      setLiveAvailable(false);
+    }
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -70,7 +78,7 @@ function EmailNoticeSettings() {
       ...(summaryFreq ? [summaryFreq] : []),
       ...(suggestionCreated ? ["suggestion_created"] : []),
       ...(tagApproved ? ["tag_approved"] : []),
-         ...(tagRejected ? ["tag_rejected"] : []),
+      ...(tagRejected ? ["tag_rejected"] : []),
       ...(liveAvailable ? ["live_available"] : []),
     ];
 
@@ -113,7 +121,7 @@ function EmailNoticeSettings() {
       <h3 style={{ marginTop: 0 }}>Email Notices (All Off by Default)</h3>
 
       <label style={{ display: "block", marginBottom: "6px" }}>
-        Email address (optional — leave blank disable all notices)
+        Email address (optional — leave blank to disable all notices)
       </label>
       <input
         type="email"
@@ -127,13 +135,13 @@ function EmailNoticeSettings() {
       />
 
       {!hasEmail && (
-        <p style={{ fontSize: "0.85em", color: "#aaa"}}>
+        <p style={{ fontSize: "0.85em", color: "#aaa" }}>
           Enter an email address above to opt into any email notices.
         </p>
       )}
 
-      <div style={{  opacity: hasEmail ? 1 : 0.5 }}>
-        <div style={{ }}>
+      <div style={{ opacity: hasEmail ? 1 : 0.5 }}>
+        <div>
           <strong>Summary emails:</strong>
         </div>
         {SUMMARY_OPTIONS.map((opt) => (
@@ -158,7 +166,7 @@ function EmailNoticeSettings() {
         ))}
       </div>
 
-      <div style={{  opacity: hasEmail ? 1 : 0.5 }}>
+      <div style={{ opacity: hasEmail ? 1 : 0.5 }}>
         <label
           style={{
             display: "block",
@@ -188,7 +196,8 @@ function EmailNoticeSettings() {
           />
           When my suggested tags are approved
         </label>
-         <label
+
+        <label
           style={{
             display: "block",
             cursor: hasEmail ? "pointer" : "not-allowed",
@@ -235,5 +244,6 @@ function EmailNoticeSettings() {
       )}
     </form>
   );
-}}
+}
+
 export default EmailNoticeSettings;
