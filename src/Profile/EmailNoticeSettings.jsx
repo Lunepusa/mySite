@@ -28,7 +28,7 @@ const SUMMARY_OPTIONS = [
   { value: "summary_monthly", label: "Monthly" },
 ];
 
-export function EmailNoticeSettings() {
+export default function EmailNoticeSettings() {
   const { user, savedPairs, updateUserFields } = useAuth();
   const [email, setEmail] = useState("");
   const [summaryFreq, setSummaryFreq] = useState("");
@@ -235,6 +235,4 @@ export function EmailNoticeSettings() {
       )}
     </form>
   );
-}
-
-export default EmailNoticeSettings;
+}}
