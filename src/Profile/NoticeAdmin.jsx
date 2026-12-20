@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { apiFetch, useAuth } from "./Auth.jsx";
-import { LinkAndText } from "src/Utility/ExtractLinkAndText.jsx";
+import { LinkAndText } from "src/Utility/ExtractLinkandText.jsx";
 
 const formatNoticeDate = (unixSeconds) => {
   if (!unixSeconds) return "";
