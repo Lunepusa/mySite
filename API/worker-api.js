@@ -16,7 +16,7 @@ import { tagPrefs } from "./Auth/TagPrefs.js"; //add to getUser
 import { updateUser } from "./Auth/UpdateUser.js";
 import { validateToken } from "./Auth/ValidateToken.js"; // 🛠️ Helper
 import { withCors } from "./Auth/WithCors.js"; // 🛠️ Helper
-import { emailPrefs } from "./Auth/EmailPrefs.js";
+import { emailPrefs } from "API/Auth/Emailprefs.js";
 import { sendemail } from "./Auth/SendEmail.js";
 
 // Notices
