@@ -92,8 +92,8 @@ export default function App() {
         onAgree={handleAgree}
         onDecline={handleDecline}
       />
-      <Navbar />
       <AuthProvider>
+      <Navbar />
         <ErrorUI />
         <Routes>
           <Route path="/" element={<Links />} />

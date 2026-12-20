@@ -13,7 +13,7 @@ export async function getUser(request, env) {
 
   return await db
     .prepare(
-      "SELECT id, username, is_admin, subscription_expires, favorite_tags, muted_tags, purchased_dates, saved_payment_pairs, wallet FROM users WHERE id = ?",
+      "SELECT id, username, is_admin, subscription_expires, favorite_tags, muted_tags, purchased_dates, saved_payment_pairs,email_notices, wallet FROM users WHERE id = ?",
     )
     .bind(payload.userId)
     .first();

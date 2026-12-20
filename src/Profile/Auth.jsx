@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+
 export const R2_PUBLIC_URL = "https://files.lunepusa.com";
+
 export const apiFetch = async (endpoint, options = {}) => {
   const token = localStorage.getItem("token");
-  const storedUser = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")) : null;
 
   const headers = {
     "Content-Type": "application/json",
@@ -15,20 +16,20 @@ export const apiFetch = async (endpoint, options = {}) => {
 
   const url = `https://api.lunepusa.workers.dev${endpoint}`;
 
-try {
+  try {
     const res = await fetch(url, {
       ...options,
       headers,
-      credentials: "include", 
+      credentials: "include",
     });
 
-    // 👉 WE ADD THIS TO BROADCAST WORKER ERRORS:
+    // Broadcast worker errors without draining the original response body
     if (!res.ok) {
       let workerPayload = { code: "UNKNOWN", debug: null };
       try {
-        workerPayload = await res.clone().json(); 
+        workerPayload = await res.clone().json();
       } catch (e) {
-        // Fallback just in case the worker crashes and sends text instead of JSON
+        // Fallback if the worker returned plain text instead of JSON
       }
 
       window.dispatchEvent(
@@ -36,17 +37,15 @@ try {
       );
     }
 
-    // If it was successful, just hand it back like normal
-    return res; 
-
-  // 👉 WE ADD THIS TO CATCH PHYSICAL NETWORK DISCONNECTIONS (e.g., lost WiFi):
+    return res;
   } catch (networkError) {
+    // Catch physical network disconnections (e.g., lost WiFi)
     window.dispatchEvent(
       new CustomEvent("api-error", {
-        detail: { code: "NETWORK_DOWN", debug: { message: networkError.message } }
+        detail: { code: "NETWORK_DOWN", debug: { message: networkError.message } },
       })
     );
-    throw networkError; 
+    throw networkError;
   }
 };
 
@@ -94,11 +93,10 @@ export const Login = () => {
     }
   };
 
-  // Already logged in → show username + logout button
   if (user) {
     return (
       <div>
-        Logged in as {user.username}
+        Logged in as {user.username}{" "}
         <button
           onClick={async () => {
             await apiFetch("/logout", { method: "POST" });
@@ -112,7 +110,6 @@ export const Login = () => {
     );
   }
 
-  // Login / Signup form
   return (
     <form onSubmit={handleSubmit}>
       <h2>{isSignup ? "Sign Up" : "Log In"}</h2>
@@ -141,19 +138,67 @@ export const Login = () => {
   );
 };
 
+const parseSavedPairs = (raw) => {
+  if (!raw || raw.trim() === "" || raw.trim() === "null" || raw.trim() === "[]") {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.error("Invalid saved_payment_pairs JSON:", e);
+    return [];
+  }
+};
+
 // ──────────────────────────────────────────────────────────────────────────────
-// Root auth provider — manages user state, token, wallet, derived flags
-// Wrap your entire app with <AuthProvider> ... </AuthProvider>
-// ──────────────────────────────────────────────────────────────────────────────
-// ──────────────────────────────────────────────────────────────────────────────
-// Root auth provider — manages user state, token, wallet, derived flags
+// Root auth provider — manages user state, token, wallet, notices, derived flags
 // Wrap your entire app with <AuthProvider> ... </AuthProvider>
 // ──────────────────────────────────────────────────────────────────────────────
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [walletBalance, setWalletBalance] = useState("0.00");
-  const [savedPairs, setSavedPairs] = useState([]); // <-- 1. ADDED STATE
+  const [savedPairs, setSavedPairs] = useState([]);
+  const [notices, setNotices] = useState([]);
+
+  const refreshNotices = useCallback(async () => {
+    try {
+      const res = await apiFetch("/get-notices");
+      if (res.ok) {
+        const data = await res.json();
+        setNotices(data.notices || []);
+      }
+    } catch (e) {
+      console.error("Failed to load notices:", e);
+    }
+  }, []);
+
+  const clearNotice = useCallback(
+    async (id) => {
+      setNotices((prev) => prev.filter((n) => n.id !== id));
+      try {
+        const res = await apiFetch("/clear-notice", {
+          method: "POST",
+          body: JSON.stringify({ id }),
+        });
+        if (!res.ok) {
+          await refreshNotices();
+        }
+      } catch (e) {
+        console.error("Failed to clear notice:", e);
+        await refreshNotices();
+      }
+    },
+    [refreshNotices]
+  );
+
+  const updateUserFields = useCallback((partial) => {
+    setUser((prev) => (prev ? { ...prev, ...partial } : prev));
+    if (partial.saved_payment_pairs !== undefined) {
+      setSavedPairs(parseSavedPairs(partial.saved_payment_pairs));
+    }
+  }, []);
 
   // Core function: fetch current user data from /me endpoint
   const loadUser = async () => {
@@ -167,7 +212,7 @@ const AuthProvider = ({ children }) => {
 
         // Parse wallet balance stored as JSON string in user.wallet
         let balanceCents = 0;
-        if (fetchedUser?.wallet && fetchedUser.wallet.trim() !== '[]') {
+        if (fetchedUser?.wallet && fetchedUser.wallet.trim() !== "[]") {
           try {
             const walletData = JSON.parse(fetchedUser.wallet);
             balanceCents = walletData.balance || 0;
@@ -177,27 +222,30 @@ const AuthProvider = ({ children }) => {
         }
         setWalletBalance((balanceCents / 100).toFixed(2));
 
-        let pairs = [];
-        if (
-          fetchedUser?.saved_payment_pairs &&
-          fetchedUser.saved_payment_pairs.trim() !== "[]"
-        ) {
-          try {
-            pairs = JSON.parse(fetchedUser.saved_payment_pairs);
-          } catch (e) {
-            console.error("Invalid saved_payment_pairs JSON:", e);
-            pairs = [];
+        setSavedPairs(parseSavedPairs(fetchedUser?.saved_payment_pairs));
+
+        try {
+          const noticesRes = await apiFetch("/get-notices");
+          if (noticesRes.ok) {
+            const noticesData = await noticesRes.json();
+            setNotices(noticesData.notices || []);
+          } else {
+            setNotices([]);
           }
+        } catch (e) {
+          console.error("Failed to load notices:", e);
+          setNotices([]);
         }
-        setSavedPairs(pairs);
       } else {
         setUser(null);
+        setNotices([]);
         setWalletBalance("0.00");
         setSavedPairs([]);
       }
     } catch (err) {
       console.error("Failed to load user:", err);
       setUser(null);
+      setNotices([]);
       setWalletBalance("0.00");
       setSavedPairs([]);
     } finally {
@@ -205,7 +253,6 @@ const AuthProvider = ({ children }) => {
     }
   };
 
-  // Load user once on mount
   useEffect(() => {
     loadUser();
   }, []);
@@ -224,16 +271,17 @@ const AuthProvider = ({ children }) => {
   // Sorted list of purchased/unlocked dates (newest first)
   const unlockedDates = user?.purchased_dates
     ? user.purchased_dates
-        .split(',')
-        .map(d => d.trim())
+        .split(",")
+        .map((d) => d.trim())
         .filter(Boolean)
-        .sort((a, b) => b.localeCompare(a)) // newest → oldest
+        .sort((a, b) => b.localeCompare(a))
     : [];
-    const hasAccessForDate = (dateString) => {
+
+  const hasAccessForDate = (dateString) => {
     return Boolean(
       isAdmin ||
-      isSubscriber ||
-      (unlockedDates && unlockedDates.includes(dateString))
+        isSubscriber ||
+        (unlockedDates && unlockedDates.includes(dateString))
     );
   };
 
@@ -246,12 +294,16 @@ const AuthProvider = ({ children }) => {
     unlockedDates,
     isSubscriber,
     hasAccessForDate,
-    walletBalance,           // formatted string "XX.XX"
-    refreshUser,             // convenience alias for loadUser
-    savedPairs,              // <-- 3. EXPORTED PROPERLY
+    walletBalance, // formatted string "XX.XX"
+    refreshUser, // convenience alias for loadUser
+    savedPairs,
+    notices,
+    noticeCount: notices.length,
+    clearNotice,
+    refreshNotices,
+    updateUserFields,
   };
 
-  // Show loading state while first auth check is running
   if (loading) return <p>Loading auth...</p>;
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
