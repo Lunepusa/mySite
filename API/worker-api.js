@@ -17,7 +17,7 @@ import { updateUser } from "./Auth/UpdateUser.js";
 import { validateToken } from "./Auth/ValidateToken.js"; // 🛠️ Helper
 import { withCors } from "./Auth/WithCors.js"; // 🛠️ Helper
 import { emailPrefs } from "API/Auth/Emailprefs.js";
-import { sendemail } from "./Auth/SendEmail.js";
+import { sendEmail } from "./Auth/SendEmail.js";
 
 // Notices
 import { clearNotice } from "./Notices/ClearNotice.js";
