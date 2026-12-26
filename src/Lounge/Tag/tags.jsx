@@ -228,6 +228,7 @@ export const TAGS = [
   { tag: "1to5min", category: "Other / Meta", synonyms: ["clip", "short", "1-5", "1-5min", "1-5mins", "1 to 5"], menuType: null },
   { tag: "5to10min", category: "Other / Meta", synonyms: ["5-10", "5-10min", "5 to 10", "scene", "medium"], menuType: null },
   { tag: "over10min", category: "Other / Meta", synonyms: ["long", "full", "fulllength", "full length", "feature", "10min", "over10", "over 10"], menuType: null },
+  { tag: "exclusive", category: "Other / Meta", synonyms: ["for your eyes only"], menuType: null },
 ];
 
 // ──────────────────────────────────────────────────────────────────────────────
