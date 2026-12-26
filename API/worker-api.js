@@ -22,7 +22,6 @@ import { sendEmail } from "./Auth/SendEmail.js";
 // Notices
 import { clearNotice } from "./Notices/ClearNotice.js";
 import { createNotice } from "./Notices/CreateNotice.js";
-import {sendNoticeEmails } from "./Notices/sendNoticeEmail.js";
 import { getNotices } from "./Notices/GetNotices.js";
 
 // Media
