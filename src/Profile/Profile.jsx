@@ -5,7 +5,7 @@ import { TagSelect, searchTags, getTagsArray, ClickableTags } from "../Lounge/Ta
 import { TagSuggestionReview } from "../Lounge/Tag/TagSuggestionReview.jsx";
 import { NoticeList } from "src/Profile/NoticeList.jsx";
 import { EmailNoticeSettings } from "src/Profile/EmailNoticeSettings.jsx";
-import { NoticeAdmin } from "src/Profile/NoticeAdmin.jsx";
+import { SendNoticeForm } from "src/Profile/SendNoticeForm.jsx";
 
 export const PaymentChecker = () => {
   const [platforms, setPlatforms] = useState([]);
@@ -663,7 +663,7 @@ const Profile = () => {
           {user?.username === "lunepusa" && (
             <div style={{ marginTop: "1%" }}>
               <Collapse trigger={<h2>Notices (Admin Only)</h2>}>
-                <NoticeAdmin />
+                <SendNoticeForm />
               </Collapse>
 
               <Collapse trigger={<h2>Tag Suggestions (Admin Only)</h2>}>
