@@ -22,7 +22,7 @@ import { sendEmail } from "./Auth/SendEmail.js";
 // Notices
 import { clearNotice } from "./Notices/ClearNotice.js";
 import { createNotice } from "./Notices/CreateNotice.js";
-import { deleteNotice } from "./Notices/DeleteNotice.js";
+import {sendNoticeEmails } from "./Notices/sendNoticeEmail.js";
 import { getNotices } from "./Notices/GetNotices.js";
 
 // Media
@@ -97,7 +97,6 @@ const staticRoutes = {
   '/vote-suggestion': voteSuggestion,
   '/clear-notice': clearNotice,
   '/create-notice': createNotice,
-  '/delete-notice': deleteNotice,
   '/email-prefs': emailPrefs,
   '/send-email': sendEmail,
   '/get-notices': getNotices,
