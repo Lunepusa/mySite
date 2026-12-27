@@ -1,4 +1,3 @@
-import { refreshGmailToken } from "API/Auth/RefreshGmailToken.js";
 import { sendEmail } from "API/Auth/SendEmail.js";
 
 const DEFAULT_SITE_URL = "https://lunepusa.com";
@@ -198,16 +197,9 @@ export async function sendNoticeEmails(
     const htmlMessage = buildNoticeHtml(rawMessage, siteUrl, subject);
 
     try {
-      const accessToken = await refreshGmailToken(env);
       for (const [addr, ids] of emailToUserIds.entries()) {
         try {
-          await sendEmail(
-            accessToken,
-            addr,
-            subject,
-            htmlMessage,
-            env.SENDER_EMAIL || null
-          );
+          await sendEmail(env, addr, subject, htmlMessage, env.SENDER_EMAIL || null);
           emailedCount++;
         } catch (err) {
           failures.push({
