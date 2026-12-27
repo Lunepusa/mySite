@@ -85,6 +85,11 @@ export function SendNoticeForm() {
   };
 
   const preview = extractLinkAndText(message);
+  const previewHref = preview.href
+    ? /^https?:\/\//i.test(preview.href)
+      ? preview.href
+      : `https://lunepusa.com${preview.href}`
+    : null;
 
   return (
     <form onSubmit={handleSubmit} style={{ width: "100%" }}>
@@ -154,27 +159,75 @@ export function SendNoticeForm() {
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Message + optional /lounge#20261214 or https://... link"
-        style={{ display: "block", width: "96%" }}
+        style={{
+          display: "block",
+          width: "96%",
+          background: "#fff",
+          color: "#000",
+        }}
       />
 
       {message.trim() && (
         <div style={{ width: "96%" }}>
           <div>Preview:</div>
-          {preview.href ? (
-            <a
-              href={preview.href}
-              style={{
-                display: "block",
-                height: "auto",
-                color: "inherit",
-                textDecoration: "none",
-              }}
-            >
-              <p>{preview.text || preview.href}</p>
-            </a>
-          ) : (
-            <p>{preview.text}</p>
-          )}
+          <div
+            style={{
+              background: "#fff",
+              color: "#222",
+              fontFamily: "Arial, sans-serif",
+              lineHeight: 1.5,
+              padding: "12px",
+              textAlign: "left",
+            }}
+          >
+            {preview.text && (
+              <p style={{ margin: "0 0 14px 0", whiteSpace: "pre-line" }}>
+                {preview.text}
+              </p>
+            )}
+          {preview.text && (
+  <p style={{ margin: "0 0 14px 0" }}>
+    {preview.text.split(/<br\s*\/?>|\n/i).map((line, i, arr) => (
+      <React.Fragment key={i}>
+        {line}
+        {i < arr.length - 1 && <br />}
+      </React.Fragment>
+    ))}
+  </p>
+)}
+            {sendEmailFlag && (
+              <>
+                <p style={{ margin: "24px 0 0 0" }}>
+                  LunePusa
+                  <br />
+                  lunepusa@gmail.com
+                  <br />
+                  <a
+                    href="https://lunepusa.com/?email-dm"
+                    style={{ color: "#1155cc" }}
+                  >
+                    lunepusa.com/?email-dm
+                  </a>
+                </p>
+                <p
+                  style={{
+                    fontSize: "12px",
+                    color: "#666",
+                    margin: "24px 0 0 0",
+                  }}
+                >
+                  Manage or turn off email notices anytime on your{" "}
+                  <a
+                    href="https://lunepusa.com/Profile"
+                    style={{ color: "#1155cc" }}
+                  >
+                    Profile page
+                  </a>
+                  .
+                </p>
+              </>
+            )}
+          </div>
         </div>
       )}
 

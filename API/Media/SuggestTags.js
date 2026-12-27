@@ -1,4 +1,5 @@
 import { getUser } from "../Auth/GetUser.js";
+import { sendNotice } from "API/Notices/CreateNotice.js";
 
 export async function suggestTags(request, env) {
   const db = env.Db;
@@ -84,6 +85,12 @@ export async function suggestTags(request, env) {
 
     added++;
   }
+  await sendNotice(env, {
+  userIds: [6],
+  subject: `New tag suggestion (${added}) from ${submitter}`,
+  message: `${submitter} suggested ${added} tag(s) /Profile`,
+  noticeType: "admin",
+});
 
   return Response.json({ success: true, added });
 }

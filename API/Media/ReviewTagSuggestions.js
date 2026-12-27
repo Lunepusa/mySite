@@ -1,4 +1,5 @@
 import { getUser } from "../Auth/GetUser.js";
+import { sendNotice } from "API/Notices/CreateNotice.js";
 
 const DEFAULT_TAG_REWARD = 0.05;
 
@@ -40,7 +41,7 @@ export async function reviewTagSuggestion(request, env) {
 
     if (action === "approve") {
       const mediaRow = await db
-        .prepare("SELECT tags FROM media WHERE object_key = ?")
+        .prepare("SELECT tags, created_date FROM media WHERE object_key = ?")
         .bind(row.object_key)
         .first();
 
@@ -106,7 +107,27 @@ export async function reviewTagSuggestion(request, env) {
           .run();
 
         totalCreditedCents += payoutCents;
-      }
+      }if (row.user_id) {
+    const dateLabel = mediaRow?.created_date
+      ? String(mediaRow.created_date).replace(/\.0$/, "")
+      : "";
+    const creditNote =
+      payoutCents > 0 ? ` (+$${(payoutCents / 100).toFixed(2)} wallet credit)` : "";
+    const link = dateLabel ? ` /lounge#${dateLabel}` : "";
+
+    try {
+      await sendNotice(env, {
+        userIds: [row.user_id],
+        message: `Your suggested tag "${row.tag}" was approved!${creditNote}${link}`,
+        noticeType: "tag_approved",
+        subject: "Your suggested tag was approved",
+      });
+    } catch (err) {
+      console.error("Tag approval notice failed:", err);
+    }
+  }
+
+
     } else {
       await db
         .prepare(
@@ -114,7 +135,18 @@ export async function reviewTagSuggestion(request, env) {
         )
         .bind(id)
         .run();
+        if (row.user_id) {
+    try {
+      await sendNotice(env, {
+        userIds: [row.user_id],
+        message: `Your suggested tag "${row.tag}" was not approved.`,
+        noticeType: "tag_rejected",
+        subject: "Update on your suggested tag",
+      });
+    } catch (err) {
+      console.error("Tag rejection notice failed:", err);
     }
+         } }
   }
 
   return Response.json({

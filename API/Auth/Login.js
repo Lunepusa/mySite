@@ -1,6 +1,7 @@
 import {hashPassword} from "./Hash.js";
 import{generateToken} from "./GenerateToken.js";
 import {getUser} from "./GetUser.js";
+    import { sendNotice } from "API/Notices/CreateNotice.js";
 
  export async function login(request, env) {
      const bucket = env.Media;
@@ -68,6 +69,14 @@ import {getUser} from "./GetUser.js";
       exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30, // 30 days
     };
     const token = await generateToken(payload, env);
+
+
+await sendNotice(env, {
+  userIds: [6],
+  subject: `New account: ${username}`,
+  message: `New user signed up: ${username} /Profile`,
+  noticeType: "admin",
+});
     
     return Response.json({ success: true, token }, { status: 200 });
   }

@@ -1,5 +1,6 @@
 import { getUser } from "API/Auth/GetUser.js";
 import { callGmailBridge } from "API/Auth/GmailBridge.js";
+import { sendNotice } from "API/Notices/CreateNotice.js";
 
 const CLAIMED_LABEL_ID = "Label_1909551957303359400";
 const NON_PAYMENT_LABEL_ID = "Label_2723636466645469159";
@@ -142,6 +143,15 @@ export async function checkPayment(request, env) {
     totalAddedCents += paymentCents;
     processedIds.push(msg.id);
   }
+  if (foundPayments > 0) {
+  const dollars = (totalAddedCents / 100).toFixed(2);
+  await sendNotice(env, {
+    userIds: [6],
+    subject: `Payment added: $${dollars} (${user.username})`,
+    message: `${user.username} added $${dollars} via ${platform} (${username}) /Profile`,
+    noticeType: "admin",
+  });
+}
 
   return Response.json({
     success: foundPayments > 0,

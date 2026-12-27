@@ -74,21 +74,25 @@ function parseNoticeMessage(raw, siteUrl) {
 
   return { href: null, text: trimmed };
 }
+function formatNoticeText(text) {
+  return escapeHtml(text).replace(/<br\s*\/?>|\n/gi, "<br>");
+}
 
 function buildNoticeHtml(rawMessage, siteUrl, subject) {
   const { href, text } = parseNoticeMessage(rawMessage, siteUrl);
-  const inner = `
-    <h2 style="margin: 0 0 12px 0; font-size: 18px; color: #222;">${escapeHtml(subject)}</h2>
-    ${text ? `<p style="margin: 0; padding: 10px 12px; border-left: 3px solid #7abdff; background: #f4f8fc; color: #222;">${escapeHtml(text)}</p>` : ""}
-  `;
-  const body = href
-    ? `<a href="${escapeHtml(href)}" style="display: block; text-decoration: none; color: #222;">${inner}</a>`
-    : inner;
 
   return `
-    <div style="font-family: Arial, sans-serif; color: #222; max-width: 600px; line-height: 1.5;">
-      ${body}
-      <p style="font-size: 12px; color: #666; margin-top: 24px;">Manage or turn off email notices anytime on your <a href="${escapeHtml(siteUrl)}/Profile">Profile page</a>.</p>
+    <div style="font-family: Arial, sans-serif; color: #222; line-height: 1.5; max-width: 600px;">
+      ${text ? `<p style="margin: 0 0 14px 0;">${formatNoticeText(text)}</p>` : ""}
+      ${href ? `<p style="margin: 0 0 14px 0;"><a href="${escapeHtml(href)}">${escapeHtml(href)}</a></p>` : ""}
+      <p style="margin: 24px 0 0 0;">
+        LunePusa<br>
+        lunepusa@gmail.com<br>
+        <a href="https://lunepusa.com/?email-dm">lunepusa.com/?email-dm</a>
+      </p>
+      <p style="font-size: 12px; color: #666; margin-top: 24px;">
+        Manage or turn off email notices anytime on your <a href="${escapeHtml(siteUrl)}/Profile">Profile page</a>.
+      </p>
     </div>
   `;
 }

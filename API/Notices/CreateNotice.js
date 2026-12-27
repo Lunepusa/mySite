@@ -1,6 +1,20 @@
 import { getUser } from "API/Auth/GetUser.js";
 import { sendNoticeEmails } from "API/Notices/SendNoticeEmail.js";
 
+
+/** 
+ * import { sendNotice } from "API/Notices/CreateNotice.js";
+try {
+  await sendNotice(env, {
+    userIds: [targetUserId], // or targetAll: true
+    message: "Your notice text here /lounge#20261226",
+    noticeType: "live_available",
+    subject: "Short email subject",
+  });
+} catch (err) {
+  console.error("Failed to send notice:", err);
+}
+}); */
 const isAdminUser = (user) =>
   Boolean(user && (user.is_admin || user.username?.toLowerCase() === "lunepusa"));
 
