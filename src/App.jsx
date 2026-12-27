@@ -4,7 +4,7 @@ import Menu from "./Menu.jsx";
 import About from "./FAQ.jsx";
 import Shh from "./shh.jsx";
 import WIP from "./WIP.jsx";
-import Mailing, { MailingFooter } from "./Mailing.jsx";
+
 import TagList from "./Lounge/Tag/TagList.jsx";
 import { useFirstVisit } from "src/Utility/analytics/useFirstVisit.jsx";
 import ConfirmationBox from "src/Utility/ConfirmationBox.jsx";
@@ -101,7 +101,6 @@ export default function App() {
           <Route path="/menu" element={<Menu />} />
           <Route path="/about" element={<About />} />
           <Route path="/FAQ" element={<About />} />
-          <Route path="/mailing" element={<Mailing />} />
           <Route path="/Lounge" element={<Lounge />} />
           <Route path="/WIP" element={<WIP />} />
           <Route path="/Profile" element={<Profile />} />
@@ -115,7 +114,6 @@ export default function App() {
       <br />
       <br />
       <div>
-        <MailingFooter />
         <div style={{ textAlign: "center", fontSize: ".8em" }}>
           {" "}
           this site is and always will be a work in progress. wanna see a specific feature? let me know!
