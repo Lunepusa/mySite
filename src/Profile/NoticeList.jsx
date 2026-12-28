@@ -27,10 +27,10 @@ export function NoticeList({ linkLabel = "View Details →" }) {
             borderRadius: "8px",
           }}
         >
-          <div style={{ display: "block", marginBottom: "1%" }}>
+          <div style={{ }}>
             <span style={{ color: "#aaa", fontSize: "0.8em" }}>
               {formatNoticeDate(notice.date)}
-            </span>
+            </span>:
             <button
               type="button"
               className="button"
