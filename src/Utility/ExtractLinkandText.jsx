@@ -1,11 +1,13 @@
-// src/Utility/extractLinkAndText.jsx
 import React from "react";
 
 export const extractLinkAndText = (raw) => {
   if (!raw) return { href: null, text: "" };
   const trimmed = raw.trim();
 
-  if (!/\s/.test(trimmed) && (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/"))) {
+  if (
+    !/\s/.test(trimmed) &&
+    (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/"))
+  ) {
     return { href: trimmed, text: "" };
   }
 
@@ -19,38 +21,28 @@ export const extractLinkAndText = (raw) => {
   return { href: null, text: trimmed };
 };
 
-export function LinkAndText({ raw, linkLabel = "View Created Content →" }) {
+export function LinkAndText({ raw }) {
   const { href, text } = extractLinkAndText(raw);
   if (!href && !text) return null;
 
+  const content = text || href;
+
   return (
-    <>
-      {text && (
-        <p
+    <p style={{ width: "96%" }}>
+      {href ? (
+        <a
+          href={href}
           style={{
-            display: "block",
-            width: "96%",
-            margin: "1% 0",
-            padding: "1%",
-            borderLeft: "2px solid #7abdff",
-            color: "#ccc",
-            fontSize: "0.9em",
+            height: "auto",
+            color: "#7abdff",
+            textDecoration: "none"
           }}
         >
-          <strong>Note:</strong> {text}
-        </p>
+          {content}
+        </a>
+      ) : (
+        content
       )}
-      {href && (
-        <div style={{ display: "block", marginTop: "1%" }}>
-          <a
-            href={href}
-            className="button"
-            style={{ display: "inline-block", height: "auto" }}
-          >
-            {linkLabel}
-          </a>
-        </div>
-      )}
-    </>
+    </p>
   );
 }
