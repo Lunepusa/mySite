@@ -86,19 +86,25 @@ export async function suggestTags(request, env) {
     added++;
   }
 
+  let noticeResult = null;
   if (added > 0) {
     const submitter = user ? user.username : "Guest";
     try {
-      await sendNotice(env, {
+      noticeResult = await sendNotice(env, {
         userIds: [6],
         subject: `New tag suggestion (${added}) from ${submitter}`,
         message: `${submitter} suggested ${added} tag(s) /Profile`,
         noticeType: "admin",
       });
     } catch (err) {
-      console.error("Failed to send admin notice for tag suggestion:", err);
+      noticeResult = { error: err?.message || String(err) };
     }
   }
 
-  return Response.json({ success: true, added });
+  return Response.json({
+    success: true,
+    added,
+    noticeResult,
+  });
+
 }
