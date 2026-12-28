@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { apiFetch, R2_PUBLIC_URL } from "../../Profile/Auth.jsx";
-import { Fullscreen } from "../Media/fullscreen.jsx";
+import { apiFetch, R2_PUBLIC_URL } from "src/Profile/Auth.jsx";
+import { Fullscreen } from "src/Lounge/Media/fullscreen.jsx";
 
 export const TagSuggestionReview = ({ onReviewed }) => {
   const [suggestions, setSuggestions] = useState([]);
   const [contributors, setContributors] = useState([]);
   const [rewardAmount, setRewardAmount] = useState("0.05");
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState(null);
   const [fullscreenKey, setFullscreenKey] = useState(null);
 
   const loadQueue = async () => {
@@ -27,7 +28,6 @@ export const TagSuggestionReview = ({ onReviewed }) => {
     loadQueue();
   }, []);
 
-  // Map unique media items to the shape <Fullscreen /> expects
   const mediaItems = useMemo(() => {
     const byKey = new Map();
     for (const s of suggestions) {
@@ -66,20 +66,74 @@ export const TagSuggestionReview = ({ onReviewed }) => {
     });
   }, [mediaItems]);
 
-  const handleReview = async (id, action) => {
-    const res = await apiFetch("/review-tag-suggestion", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ids: [id],
-        action,
-        rewardAmount: parseFloat(rewardAmount) || 0,
-      }),
-    });
+  const handleReview = async (s, action) => {
+    setBusyId(s.id);
+    try {
+      const res = await apiFetch("/review-tag-suggestion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ids: [s.id],
+          action,
+          rewardAmount: parseFloat(rewardAmount) || 0,
+        }),
+      });
 
-    if (res.ok) {
-      await loadQueue();
+      if (!res.ok) return;
+
+      // Update local state instead of calling loadQueue() so the view doesn't flash/reload
+      setSuggestions((prev) => {
+        if (action === "approve") {
+          const tagLower = s.tag.toLowerCase();
+          return prev
+            .filter(
+              (item) =>
+                item.id !== s.id &&
+                !(
+                  item.object_key === s.object_key &&
+                  item.tag.toLowerCase() === tagLower
+                )
+            )
+            .map((item) => {
+              if (item.object_key !== s.object_key) return item;
+              const current = (item.current_tags || "")
+                .split(",")
+                .map((t) => t.trim())
+                .filter(Boolean);
+              if (current.some((t) => t.toLowerCase() === tagLower)) return item;
+              return {
+                ...item,
+                current_tags: [...current, s.tag].join(", "),
+              };
+            });
+        }
+        return prev.filter((item) => item.id !== s.id);
+      });
+
+      if (action === "approve" && s.user_id) {
+        setContributors((prev) => {
+          const idx = prev.findIndex((c) => c.user_id === s.user_id);
+          if (idx === -1) {
+            return [
+              ...prev,
+              {
+                user_id: s.user_id,
+                username: s.username || "User",
+                approved_count: 1,
+              },
+            ].sort((a, b) => b.approved_count - a.approved_count);
+          }
+          return prev
+            .map((c, i) =>
+              i === idx ? { ...c, approved_count: c.approved_count + 1 } : c
+            )
+            .sort((a, b) => b.approved_count - a.approved_count);
+        });
+      }
+
       onReviewed?.();
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -87,7 +141,7 @@ export const TagSuggestionReview = ({ onReviewed }) => {
 
   return (
     <div style={{ textAlign: "left" }}>
-      <div style={{ marginBottom: "10px", fontSize: "0.9em", color: "#ccc" }}>
+      <div>
         <label>
           <strong>Wallet reward per approved tag: $</strong>
           <input
@@ -96,30 +150,24 @@ export const TagSuggestionReview = ({ onReviewed }) => {
             min="0"
             value={rewardAmount}
             onChange={(e) => setRewardAmount(e.target.value)}
-            style={{
-              width: "70px",
-              marginLeft: "4px",
-              padding: "2px 4px",
-              background: "#111",
-              color: "#fff",
-              border: "1px dashed #7abdff",
-              borderRadius: "4px",
-            }}
+            style={{ width: "70px" }}
           />
         </label>
       </div>
 
       {contributors.length > 0 && (
-        <div style={{ marginBottom: "10px", fontSize: "0.9em", color: "#ccc" }}>
+        <div>
           <strong>Approved Tag Contributors:</strong>{" "}
-          {contributors.map((c) => `${c.username} (${c.approved_count})`).join(" • ")}
+          {contributors
+            .map((c) => `${c.username} (${c.approved_count})`)
+            .join(" • ")}
         </div>
       )}
 
       {loading ? (
         <p>Loading tag suggestions...</p>
       ) : suggestions.length === 0 ? (
-        <p style={{ color: "#aaa" }}>No pending tag suggestions.</p>
+        <p>No pending tag suggestions.</p>
       ) : (
         <div>
           {suggestions.map((s) => {
@@ -134,12 +182,7 @@ export const TagSuggestionReview = ({ onReviewed }) => {
                 style={{
                   display: "inline-block",
                   verticalAlign: "top",
-                  margin: "4px",
-                  padding: "6px",
-                  border: "1px dashed #666",
-                  borderRadius: "8px",
                   maxWidth: "200px",
-                  background: "#111",
                 }}
               >
                 <div
@@ -152,87 +195,43 @@ export const TagSuggestionReview = ({ onReviewed }) => {
                       setFullscreenKey(s.object_key);
                     }
                   }}
-                  style={{
-                    position: "relative",
-                    width: "fit-content",
-                    margin: "0 auto 4px auto",
-                    cursor: "pointer",
-                    borderRadius: "6px",
-                    overflow: "hidden",
-                  }}
+                  style={{ cursor: "pointer", position: "relative" }}
                 >
                   <img
                     src={thumb}
                     alt=""
-                    style={{
-                      height: "90px",
-                      width: "auto",
-                      display: "block",
-                    }}
+                    style={{ height: "90px", width: "auto" }}
                   />
-                  {isVideo && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: "50%",
-                        left: "50%",
-                        transform: "translate(-50%, -50%)",
-                        background: "rgba(0,0,0,0.6)",
-                        borderRadius: "50%",
-                        width: "28px",
-                        height: "28px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: "#fff",
-                        fontSize: "0.85em",
-                        pointerEvents: "none",
-                      }}
-                    >
-                      ▶
-                    </div>
-                  )}
+                  {isVideo && <span>▶</span>}
                 </div>
-                <div style={{ fontSize: "0.85em" }}>
+                <div>
                   <strong style={{ color: "#7abdff" }}>+{s.tag}</strong>
-                  <div style={{ fontSize: "0.8em", color: "#aaa" }}>
+                  <div>
                     by {s.username || "Guest"}{" "}
                     {s.user_id ? (
-                      <span style={{ color: "lightgreen" }}>(+${displayReward})</span>
+                      <span style={{ color: "lightgreen" }}>
+                        (+${displayReward})
+                      </span>
                     ) : (
                       <span>(no wallet)</span>
                     )}
                   </div>
-                  <div style={{ fontSize: "0.75em", color: "#777", margin: "2px 0" }}>
-                    Current: {s.current_tags || "none"}
-                  </div>
+                  <div>Current: {s.current_tags || "none"}</div>
                 </div>
-                <div style={{ marginTop: "4px", display: "flex", gap: "4px" }}>
+                <div>
                   <button
                     type="button"
-                    onClick={() => handleReview(s.id, "approve")}
-                    style={{
-                      background: "#28a745",
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: "4px",
-                      padding: "2px 6px",
-                      cursor: "pointer",
-                    }}
+                    disabled={busyId === s.id}
+                    onClick={() => handleReview(s, "approve")}
+                    style={{ background: "#28a745", color: "#fff" }}
                   >
                     Approve
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleReview(s.id, "reject")}
-                    style={{
-                      background: "#dc3545",
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: "4px",
-                      padding: "2px 6px",
-                      cursor: "pointer",
-                    }}
+                    disabled={busyId === s.id}
+                    onClick={() => handleReview(s, "reject")}
+                    style={{ background: "#dc3545", color: "#fff" }}
                   >
                     Reject
                   </button>
