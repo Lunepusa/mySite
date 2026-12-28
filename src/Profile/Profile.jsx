@@ -448,7 +448,10 @@ const Profile = () => {
 
       {user ? (
         <>
-          <NoticeList />
+          <Collapse trigger={<h2>Notices</h2>}>
+                <NoticeList />
+              </Collapse>
+          
 
           <div
             style={{
