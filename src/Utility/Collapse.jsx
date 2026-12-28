@@ -53,7 +53,8 @@ export function Collapse({ trigger, children }) {
       className="collapsible"
       id={id}
       onContextMenu={(e) => handlerightclick(id, location, e)}
-      style={{background:"#444"}}
+      style={{background:"#444", margin:""
+             }}
     >
       {React.cloneElement(trigger, {
         className: `collapsible-trigger ${trigger.props.className || ""}`,
