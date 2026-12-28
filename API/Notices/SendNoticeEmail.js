@@ -63,9 +63,7 @@ function parseNoticeMessage(raw, siteUrl) {
     return { href: toAbsoluteHref(trimmed), text: "" };
   }
 
-  const match = trimmed.match(
-    /(?:^|\s)(https?:\/\/[^\s]+|\/[a-zA-Z0-9_-]+[^\s]*)/
-  );
+  const match = trimmed.match(/(?:^|\s)(https?:\/\/[^\s]+|\/[^\s]+)/);
   if (match) {
     const href = toAbsoluteHref(match[1]);
     const text = trimmed.replace(match[0], " ").replace(/\s{2,}/g, " ").trim();
