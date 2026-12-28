@@ -11,10 +11,14 @@ export const extractLinkAndText = (raw) => {
     return { href: trimmed, text: "" };
   }
 
-  const match = trimmed.match(/(https?:\/\/[^\s]+|\/[a-zA-Z0-9_-]+[^\s]*)/);
+  const match = trimmed.match(
+    /(https?:\/\/[^\s]+|\/[^\s]+)/
+  );
+
   if (match) {
-    const href = match[0];
-    const text = trimmed.replace(href, "").replace(/\s{2,}/g, " ").trim();
+    const rawHref = match[0];
+    const href = rawHref.replace(/[.,!?;:)]+$/, "");
+    const text = trimmed.replace(href, "").replace(/[ \t]{2,}/g, " ").trim();
     return { href, text };
   }
 
@@ -35,7 +39,7 @@ export function LinkAndText({ raw }) {
           style={{
             height: "auto",
             color: "#7abdff",
-            textDecoration: "none"
+            textDecoration: "none",
           }}
         >
           {content}
