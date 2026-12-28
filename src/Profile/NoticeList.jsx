@@ -17,76 +17,82 @@ export function NoticeList() {
   if (!isLoggedIn || notices.length === 0) return null;
 
   return (
-    <table
-      style={{
-        width: "96vw",
-        borderCollapse: "separate",
-        borderSpacing: "0 4px",
-      }}
-    >
-      <tbody>
-        {notices.map((notice) => {
-          const { href, text } = extractLinkAndText(notice.message);
-          const content = text || href;
+    <div style={{ display: "block", width: "96vw" }}>
+      {notices.map((notice) => {
+        const { href, text } = extractLinkAndText(notice.message);
+        const content = text || href;
 
-          return (
-            <tr
-              key={notice.id}
+        return (
+          <div
+            key={notice.id}
+            style={{
+              display: "block",
+              width: "100%",
+              background: "#111",
+              border: "1px dashed #7abdff",
+              borderRadius: "8px",
+            }}
+          >
+            <div
               style={{
-                background: "#111",
-                outline: "1px dashed #7abdff",
-                borderRadius: "8px",
+                display: "inline-block",
+                maxWidth: "20%",
+                verticalAlign: "middle",
+                
+                color: "#aaa",
+                fontSize
+                
+                
               }}
             >
-              <td
-                style={{
-                  color: "#aaa",
-                  whiteSpace: "nowrap",
-                  verticalAlign: "middle",
-                  width: "1%",
-                }}
-              >
-                {formatNoticeDate(notice.date)}
-              </td>
+              {formatNoticeDate(notice.date)}
+            </div>
 
-              <td style={{ verticalAlign: "middle", textAlign: "left" }}>
-                {href ? (
-                  <a
-                    href={href}
-                    style={{
-                      color: "#7abdff",
-                      textDecoration: "none",
-                      height: "auto",
-                    }}
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <span>{content}</span>
-                )}
-              </td>
-
-              <td
-                style={{
-                  width: "1%",
-                  whiteSpace: "nowrap",
-                  verticalAlign: "middle",
-                  textAlign: "right",
-                }}
-              >
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => clearNotice(notice.id)}
+            <div
+              style={{
+                display: "inline-block",
+                maxWidth: "70%",
+                verticalAlign: "middle",
+                
+                
+              }}
+            >
+              {href ? (
+                <a
+                  href={href}
+                  style={{
+                    color: "#7abdff",
+                    textDecoration: "none",
+                    height: "auto",
+                  }}
                 >
-                  Clear ✕
-                </button>
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+                  {content}
+                </a>
+              ) : (
+                <span>{content}</span>
+              )}
+            </div>
+
+            <div
+              style={{
+                display: "inline-block",
+                maxWidth: "10%",
+                verticalAlign: "middle",
+              
+              }}
+            >
+              <button
+                type="button"
+                className="button"
+                onClick={() => clearNotice(notice.id)}
+              >
+                X
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
