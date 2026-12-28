@@ -254,7 +254,7 @@ const AuthProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    loadUser();
+    loadUser(true);
   }, []);
 
   // Alias so components can call refreshUser() after purchases/spends
