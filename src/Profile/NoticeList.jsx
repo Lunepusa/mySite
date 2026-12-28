@@ -40,7 +40,7 @@ export function NoticeList() {
                 verticalAlign: "middle",
                 
                 color: "#aaa",
-                fontSize
+      
                 
                 
               }}
