@@ -186,8 +186,8 @@ export function EmailNoticeSettings() {
               disabled={!hasEmail}
               onChange={(e) => setAdmin(e.target.checked)}
             />
-            Admin notices
-          </label><br />
+            Admin notices<br />
+          </label>
         )}
 
         <label
