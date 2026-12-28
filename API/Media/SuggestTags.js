@@ -93,7 +93,7 @@ export async function suggestTags(request, env) {
       noticeResult = await sendNotice(env, {
         userIds: [6],
         subject: `New tag suggestion (${added}) from ${submitter}`,
-        message: `${submitter} suggested ${added} tag(s) /Profile`,
+        message: `${submitter} suggested ${added} tag(s) /Profile#collapse-tagsuggestionsadminonly`,
         noticeType: "admin",
       });
     } catch (err) {
