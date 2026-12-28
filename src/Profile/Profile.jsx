@@ -451,7 +451,9 @@ const Profile = () => {
           <Collapse trigger={<h2>Notices</h2>}>
                 <NoticeList />
               </Collapse>
-          
+<Collapse trigger={<h2>Notice Settings</h2>}>
+                <EmailNoticeSettings />
+              </Collapse>
 
           <div
             style={{
@@ -474,8 +476,7 @@ const Profile = () => {
             <Login />
           </div>
 
-         {user?.username === "lunepusa" && ( <EmailNoticeSettings />
-)}
+         
           <div style={{ marginTop: "1%" }}>
             <Collapse
               trigger={
