@@ -154,22 +154,9 @@ export function EmailNoticeSettings() {
         ))}
       </div>
 
-      <div style={{ opacity: hasEmail ? 1 : 0.5, textAlign: "left" }}>
-        <div>
-          <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
-            <input
-              type="checkbox"
-              checked={newPosts}
-              disabled={!hasEmail}
-              onChange={(e) => setNewPosts(e.target.checked)}
-              style={{ width: "auto" }}
-            />
-            When Lune uploads new content
-          </label>
-        </div>
-
+      <div style={{ opacity: hasEmail ? 1 : 0.5,}}>
         {canSeeAdmin && (
-          <div>
+          <div style={{display:"block"}}>
             <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
               <input
                 type="checkbox"
@@ -182,8 +169,22 @@ export function EmailNoticeSettings() {
             </label>
           </div>
         )}
+        <div style={{display:"block"}}>
+          <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
+            <input
+              type="checkbox"
+              checked={newPosts}
+              disabled={!hasEmail}
+              onChange={(e) => setNewPosts(e.target.checked)}
+              style={{ width: "auto" }}
+            />
+            When Lune uploads new content
+          </label>
+        </div>
 
-        <div>
+        
+
+        <div style={{display:"block"}}>
           <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
             <input
               type="checkbox"
@@ -196,7 +197,7 @@ export function EmailNoticeSettings() {
           </label>
         </div>
 
-        <div>
+        <div style={{display:"block"}}>
           <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
             <input
               type="checkbox"
@@ -209,7 +210,7 @@ export function EmailNoticeSettings() {
           </label>
         </div>
 
-        <div>
+        <div style={{display:"block"}}>
           <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
             <input
               type="checkbox"
@@ -222,7 +223,7 @@ export function EmailNoticeSettings() {
           </label>
         </div>
 
-        <div>
+        <div style={{display:"block"}}>
           <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
             <input
               type="checkbox"
