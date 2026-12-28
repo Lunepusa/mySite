@@ -165,14 +165,26 @@ export async function sendNoticeEmails(
     const chunk = cleanIds.slice(i, i + chunkSize);
     const placeholders = chunk.map(() => "?").join(",");
 
-    const { results } = await db
+        const { results } = await db
       .prepare(
-        `SELECT id, saved_payment_pairs FROM users
+        `SELECT id, saved_payment_pairs, email_notices FROM users
          WHERE id IN (${placeholders})
            AND LOWER(',' || REPLACE(COALESCE(email_notices, ''), ' ', '') || ',') LIKE ('%,' || ? || ',%')`
       )
       .bind(...chunk, token)
       .all();
+
+    console.log("sendNoticeEmails query:", {
+      token,
+      chunk,
+      rowCount: (results || []).length,
+      rows: (results || []).map((r) => ({
+        id: r.id,
+        email_notices: r.email_notices,
+        hasPairs: Boolean(r.saved_payment_pairs),
+      })),
+    });
+
 
     for (const row of results || []) {
       const { email, error } = inspectEmailFromPairs(row.saved_payment_pairs);
