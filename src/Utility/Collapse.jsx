@@ -53,35 +53,30 @@ export function Collapse({ trigger, children }) {
       className="collapsible"
       id={id}
       onContextMenu={(e) => handlerightclick(id, location, e)}
-      style={{background:"#444"
+      style={{background:"#444", margin: isCollapsed ? "1%" : 0
              }}
     >
       {React.cloneElement(trigger, {
-  className: `collapsible-trigger ${trigger.props.className || ""}`,
-  style: {
-    ...trigger.props.style,
-    margin: isCollapsed ? "1%" : 0,
-  },
-  onClick: toggleCollapse,
-  role: "button",
-  tabIndex: 0,
-  "aria-expanded": !isCollapsed,
-  "aria-controls": id,
-  onKeyDown: (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      trackOnClick(
-        location.search,
-        "Navigation",
-        `collapsible_trigger_${id}`,
-        id,
-        analyticsData
-      );
-      setIsCollapsed(!isCollapsed);
-    }
-  },
-})}
-
+        className: `collapsible-trigger ${trigger.props.className || ""}`,
+        onClick: toggleCollapse,
+        role: "button",
+        tabIndex: 0,
+        "aria-expanded": !isCollapsed,
+        "aria-controls": id,
+        onKeyDown: (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            trackOnClick(
+              location.search,
+              "Navigation",
+              `collapsible_trigger_${id}`,
+              id,
+              analyticsData
+            );
+            setIsCollapsed(!isCollapsed);
+          }
+        },
+      })}
 
       <div
         className={`collapse ${isCollapsed ? "" : "expanded"}`}
