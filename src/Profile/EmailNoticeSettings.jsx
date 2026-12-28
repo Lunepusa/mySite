@@ -36,6 +36,7 @@ export function EmailNoticeSettings() {
   const [suggestionCreated, setSuggestionCreated] = useState(false);
   const [tagApproved, setTagApproved] = useState(false);
   const [tagRejected, setTagRejected] = useState(false);
+  const [newPosts, setNewPosts] = useState(false);
   const [liveAvailable, setLiveAvailable] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
@@ -56,6 +57,7 @@ export function EmailNoticeSettings() {
     setSuggestionCreated(tokens.has("suggestion_created"));
     setTagApproved(tokens.has("tag_approved"));
     setTagRejected(tokens.has("tag_rejected"));
+    setNewPosts(tokens.has("new_Posts"));
     setLiveAvailable(tokens.has("live_available"));
   }, [savedPairs, user?.email_notices]);
 
@@ -77,6 +79,7 @@ export function EmailNoticeSettings() {
       ...(suggestionCreated ? ["suggestion_created"] : []),
       ...(tagApproved ? ["tag_approved"] : []),
       ...(tagRejected ? ["tag_rejected"] : []),
+      ...(newPosts ? ["new_Posts"] : []),
       ...(liveAvailable ? ["live_available"] : []),
     ];
 
@@ -155,10 +158,25 @@ export function EmailNoticeSettings() {
       </div>
 
       <div style={{ opacity: hasEmail ? 1 : 0.5 }}>
+<label
+          style={{
+            
+            cursor: hasEmail ? "pointer" : "not-allowed",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={newPosts}
+            disabled={!hasEmail}
+            onChange={(e) => setNewPosts(e.target.checked)}
+          />
+          When Lune uploads new content
+        </label><br />
+        
         {canSeeAdmin && (
           <label
             style={{
-              display: "block",
+              
               cursor: hasEmail ? "pointer" : "not-allowed",
             }}
           >
@@ -169,12 +187,12 @@ export function EmailNoticeSettings() {
               onChange={(e) => setAdmin(e.target.checked)}
             />
             Admin notices
-          </label>
+          </label><br />
         )}
 
         <label
           style={{
-            display: "block",
+            
             cursor: hasEmail ? "pointer" : "not-allowed",
           }}
         >
@@ -185,11 +203,11 @@ export function EmailNoticeSettings() {
             onChange={(e) => setSuggestionCreated(e.target.checked)}
           />
           When content I suggested or voted on is made
-        </label>
+        </label><br />
 
         <label
           style={{
-            display: "block",
+            
             cursor: hasEmail ? "pointer" : "not-allowed",
           }}
         >
@@ -200,11 +218,11 @@ export function EmailNoticeSettings() {
             onChange={(e) => setTagApproved(e.target.checked)}
           />
           When my suggested tags are approved
-        </label>
+        </label><br />
 
         <label
           style={{
-            display: "block",
+            
             cursor: hasEmail ? "pointer" : "not-allowed",
           }}
         >
@@ -215,11 +233,11 @@ export function EmailNoticeSettings() {
             onChange={(e) => setTagRejected(e.target.checked)}
           />
           When my suggested tags are rejected
-        </label>
+        </label><br />
 
         <label
           style={{
-            display: "block",
+            
             cursor: hasEmail ? "pointer" : "not-allowed",
           }}
         >
@@ -229,8 +247,8 @@ export function EmailNoticeSettings() {
             disabled={!hasEmail}
             onChange={(e) => setLiveAvailable(e.target.checked)}
           />
-          When I'm available for live sessions
-        </label>
+          When Lune is available for live content/quich turn over customs
+        </label><br />
       </div>
 
       <button type="submit" className="button" disabled={saving}>
