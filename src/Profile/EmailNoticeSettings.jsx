@@ -57,15 +57,11 @@ export function EmailNoticeSettings() {
     setSuggestionCreated(tokens.has("suggestion_created"));
     setTagApproved(tokens.has("tag_approved"));
     setTagRejected(tokens.has("tag_rejected"));
-    setNewPosts(tokens.has("new_Posts"));
+    setNewPosts(tokens.has("new_posts"));
     setLiveAvailable(tokens.has("live_available"));
   }, [savedPairs, user?.email_notices]);
 
   const hasEmail = email.trim().length > 0;
-
-  const handleEmailChange = (e) => {
-    setEmail(e.target.value);
-  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -79,7 +75,7 @@ export function EmailNoticeSettings() {
       ...(suggestionCreated ? ["suggestion_created"] : []),
       ...(tagApproved ? ["tag_approved"] : []),
       ...(tagRejected ? ["tag_rejected"] : []),
-      ...(newPosts ? ["new_Posts"] : []),
+      ...(newPosts ? ["new_posts"] : []),
       ...(liveAvailable ? ["live_available"] : []),
     ];
 
@@ -122,7 +118,7 @@ export function EmailNoticeSettings() {
       <input
         type="email"
         value={email}
-        onChange={handleEmailChange}
+        onChange={(e) => setEmail(e.target.value)}
         placeholder="you@example.com"
       />
 
@@ -151,104 +147,93 @@ export function EmailNoticeSettings() {
               checked={summaryFreq === opt.value}
               disabled={!hasEmail}
               onChange={(e) => setSummaryFreq(e.target.value)}
+              style={{ width: "auto" }}
             />
             {opt.label}
           </label>
         ))}
       </div>
 
-      <div style={{ opacity: hasEmail ? 1 : 0.5 }}>
-<label
-          style={{
-            
-            cursor: hasEmail ? "pointer" : "not-allowed",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={newPosts}
-            disabled={!hasEmail}
-            onChange={(e) => setNewPosts(e.target.checked)}
-          />
-          When Lune uploads new content
-        </label><br />
-        
-        {canSeeAdmin && (
-          <label
-            style={{
-              
-              cursor: hasEmail ? "pointer" : "not-allowed",
-            }}
-          >
+      <div style={{ opacity: hasEmail ? 1 : 0.5, textAlign: "left" }}>
+        <div>
+          <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
             <input
               type="checkbox"
-              checked={admin}
+              checked={newPosts}
               disabled={!hasEmail}
-              onChange={(e) => setAdmin(e.target.checked)}
+              onChange={(e) => setNewPosts(e.target.checked)}
+              style={{ width: "auto" }}
             />
-            Admin notices<br />
+            When Lune uploads new content
           </label>
+        </div>
+
+        {canSeeAdmin && (
+          <div>
+            <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
+              <input
+                type="checkbox"
+                checked={admin}
+                disabled={!hasEmail}
+                onChange={(e) => setAdmin(e.target.checked)}
+                style={{ width: "auto" }}
+              />
+              Admin notices
+            </label>
+          </div>
         )}
 
-        <label
-          style={{
-            
-            cursor: hasEmail ? "pointer" : "not-allowed",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={suggestionCreated}
-            disabled={!hasEmail}
-            onChange={(e) => setSuggestionCreated(e.target.checked)}
-          />
-          When content I suggested or voted on is made
-        </label><br />
+        <div>
+          <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
+            <input
+              type="checkbox"
+              checked={suggestionCreated}
+              disabled={!hasEmail}
+              onChange={(e) => setSuggestionCreated(e.target.checked)}
+              style={{ width: "auto" }}
+            />
+            When content I suggested or voted on is made
+          </label>
+        </div>
 
-        <label
-          style={{
-            
-            cursor: hasEmail ? "pointer" : "not-allowed",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={tagApproved}
-            disabled={!hasEmail}
-            onChange={(e) => setTagApproved(e.target.checked)}
-          />
-          When my suggested tags are approved
-        </label><br />
+        <div>
+          <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
+            <input
+              type="checkbox"
+              checked={tagApproved}
+              disabled={!hasEmail}
+              onChange={(e) => setTagApproved(e.target.checked)}
+              style={{ width: "auto" }}
+            />
+            When my suggested tags are approved
+          </label>
+        </div>
 
-        <label
-          style={{
-            
-            cursor: hasEmail ? "pointer" : "not-allowed",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={tagRejected}
-            disabled={!hasEmail}
-            onChange={(e) => setTagRejected(e.target.checked)}
-          />
-          When my suggested tags are rejected
-        </label><br />
+        <div>
+          <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
+            <input
+              type="checkbox"
+              checked={tagRejected}
+              disabled={!hasEmail}
+              onChange={(e) => setTagRejected(e.target.checked)}
+              style={{ width: "auto" }}
+            />
+            When my suggested tags are rejected
+          </label>
+        </div>
 
-        <label
-          style={{
-            
-            cursor: hasEmail ? "pointer" : "not-allowed",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={liveAvailable}
-            disabled={!hasEmail}
-            onChange={(e) => setLiveAvailable(e.target.checked)}
-          />
-          When Lune is available for live content/quich turn over customs
-        </label><br />
+        <div>
+          <label style={{ cursor: hasEmail ? "pointer" : "not-allowed" }}>
+            <input
+              type="checkbox"
+              checked={liveAvailable}
+              disabled={!hasEmail}
+              onChange={(e) => setLiveAvailable(e.target.checked)}
+              style={{ width: "auto" }}
+            />
+            When Lune is available for live content/quick turn over customs
+          </label>
+        </div>
       </div>
 
       <button type="submit" className="button" disabled={saving}>
