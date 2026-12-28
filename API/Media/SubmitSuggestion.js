@@ -28,6 +28,18 @@ export async function submitSuggestion(request, env) {
     .bind(tags, description, initialVoters)
     .run();
 
+  const submitter = user ? user.username : "Guest";
+    try {
+      noticeResult = await sendNotice(env, {
+        userIds: [6],
+        subject: `New content suggestion from ${submitter}`,
+        message: `${submitter} suggested ${description} ${tags} tag(s) /suggestions`,
+        noticeType: "admin",
+      });
+    } catch (err) {
+      noticeResult = { error: err?.message || String(err) };
+    }
+
   return Response.json({
     success: true,
     id: result.meta?.last_row_id || null,
