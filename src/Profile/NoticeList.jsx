@@ -1,6 +1,6 @@
 import React from "react";
 import { useAuth } from "src/Profile/Auth.jsx";
-import { LinkAndText } from "src/Utility/ExtractLinkandText.jsx";
+import { extractLinkAndText } from "src/Utility/ExtractLinkandText.jsx";
 
 const formatNoticeDate = (unixSeconds) => {
   if (!unixSeconds) return "";
@@ -11,33 +11,52 @@ const formatNoticeDate = (unixSeconds) => {
   });
 };
 
-export function NoticeList({ linkLabel = "View Details →" }) {
+export function NoticeList() {
   const { isLoggedIn, notices, clearNotice } = useAuth();
 
   if (!isLoggedIn || notices.length === 0) return null;
 
   return (
     <div style={{ display: "block", width: "96vw" }}>
-      {notices.map((notice) => (
-        <div
-          key={notice.id}
-          style={{
-            background: "#111",
-            border: "1px dashed #7abdff",
-            borderRadius: "8px",
-          }}
-        >
-          <div style={{ }}>
-            <span style={{ color: "#aaa", fontSize: "0.8em" }}>
-              {formatNoticeDate(notice.date)}
-            </span>:
+      {notices.map((notice) => {
+        const { href, text } = extractLinkAndText(notice.message);
+        const content = text || href;
+
+        return (
+          <div
+            key={notice.id}
+            style={{
+              display: "block",
+              background: "#111",
+              border: "1px dashed #7abdff",
+              borderRadius: "8px",
+            }}
+          >
+            <span style={{ color: "#aaa" }}>
+              {formatNoticeDate(notice.date)}:{" "}
+            </span>
+
+            {href ? (
+              <a
+                href={href}
+                style={{
+                  height: "auto",
+                  color: "#7abdff",
+                  textDecoration: "none",
+                }}
+              >
+                {content}
+              </a>
+            ) : (
+              <span>{content}</span>
+            )}
+
             <button
               type="button"
               className="button"
               onClick={() => clearNotice(notice.id)}
               style={{
                 float: "right",
-                fontSize: "0.8em",
                 height: "auto",
                 cursor: "pointer",
               }}
@@ -45,10 +64,8 @@ export function NoticeList({ linkLabel = "View Details →" }) {
               Clear ✕
             </button>
           </div>
-
-          <LinkAndText raw={notice.message} linkLabel={linkLabel} />
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
