@@ -201,8 +201,8 @@ const AuthProvider = ({ children }) => {
   }, []);
 
   // Core function: fetch current user data from /me endpoint
-  const loadUser = async () => {
-    setLoading(true);
+  const loadUser = async (showLoading = false) => {
+  if (showLoading) setLoading(true);
     try {
       const res = await apiFetch("/me");
       if (res.ok) {
@@ -248,9 +248,9 @@ const AuthProvider = ({ children }) => {
       setNotices([]);
       setWalletBalance("0.00");
       setSavedPairs([]);
-    } finally {
-      setLoading(false);
-    }
+    }  finally {
+    if (showLoading) setLoading(false);
+  }
   };
 
   useEffect(() => {
@@ -258,7 +258,7 @@ const AuthProvider = ({ children }) => {
   }, []);
 
   // Alias so components can call refreshUser() after purchases/spends
-  const refreshUser = loadUser;
+  const refreshUser = () => loadUser(false);
 
   // Derived boolean states
   const isLoggedIn = !!user;
