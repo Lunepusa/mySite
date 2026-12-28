@@ -17,12 +17,11 @@ export function NoticeList({ linkLabel = "View Details →" }) {
   if (!isLoggedIn || notices.length === 0) return null;
 
   return (
-    <div style={{ display: "block", width: "96%", maxWidth: "700px", margin: "1% auto" }}>
+    <div style={{ display: "block", width: "96%" }}>
       {notices.map((notice) => (
         <div
           key={notice.id}
           style={{
-            display: "block",
             background: "#111",
             border: "1px dashed #7abdff",
             borderRadius: "8px",
@@ -38,7 +37,6 @@ export function NoticeList({ linkLabel = "View Details →" }) {
               onClick={() => clearNotice(notice.id)}
               style={{
                 float: "right",
-                padding: "2px 8px",
                 fontSize: "0.8em",
                 height: "auto",
                 cursor: "pointer",
