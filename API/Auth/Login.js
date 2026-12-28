@@ -74,7 +74,7 @@ import {getUser} from "./GetUser.js";
 await sendNotice(env, {
   userIds: [6],
   subject: `New account: ${username}`,
-  message: `New user signed up: ${username} /Profile`,
+  message: `New user signed up: ${username} /Profile#collapse-usermanagementadminonly`,
   noticeType: "admin",
 });
     
