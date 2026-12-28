@@ -667,7 +667,7 @@ const Profile = () => {
               </Collapse>
 
               <Collapse trigger={<h2>Tag Suggestions (Admin Only)</h2>}>
-                <TagSuggestionReview onReviewed={refreshUser} />
+                <TagSuggestionReview />
               </Collapse>
 
               <Collapse trigger={<h2>User Management (Admin Only)</h2>}>
