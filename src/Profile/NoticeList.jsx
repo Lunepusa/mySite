@@ -17,7 +17,7 @@ export function NoticeList({ linkLabel = "View Details →" }) {
   if (!isLoggedIn || notices.length === 0) return null;
 
   return (
-    <div style={{ display: "block", width: "96%" }}>
+    <div style={{ display: "block", width: "96vw" }}>
       {notices.map((notice) => (
         <div
           key={notice.id}
