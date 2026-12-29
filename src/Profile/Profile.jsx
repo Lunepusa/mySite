@@ -6,6 +6,8 @@ import { TagSuggestionReview } from "../Lounge/Tag/TagSuggestionReview.jsx";
 import { NoticeList } from "src/Profile/NoticeList.jsx";
 import { EmailNoticeSettings } from "src/Profile/EmailNoticeSettings.jsx";
 import { SendNoticeForm } from "src/Profile/SendNoticeForm.jsx";
+import { NoticeBadge } from "src/Profile/NoticeBadge.jsx";
+
 
 export const PaymentChecker = () => {
   const [platforms, setPlatforms] = useState([]);
@@ -448,7 +450,7 @@ const Profile = () => {
 
       {user ? (
         <>
-          <Collapse trigger={<h2>Notices</h2>}>
+          <Collapse trigger={<h2>Notices <NoticeBadge /></h2>}>
                 <NoticeList />
               </Collapse>
 <Collapse trigger={<h2>Notice Settings</h2>}>
