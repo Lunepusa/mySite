@@ -25,3 +25,13 @@ database_id = "ed010595-e965-4d1b-ab55-353d83fb4cb3"
 
 [media]
 binding = "Transform"   
+
+
+#scheduled triggers
+[triggers]
+crons = [
+  "0 23 * * *",
+  "0 23 * * 5",
+  "0 23 15 * *"
+]
+
