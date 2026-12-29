@@ -64,7 +64,6 @@ export async function emailPrefs(request, env) {
       ...new Set(
         rawTokens
           .map((t) => String(t).trim().toLowerCase())
-          .filter((t) => ALLOWED_TOKENS.has(t))
       ),
     ];
 
