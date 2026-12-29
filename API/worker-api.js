@@ -23,6 +23,8 @@ import { sendEmail } from "./Auth/SendEmail.js";
 import { clearNotice } from "./Notices/ClearNotice.js";
 import { createNotice } from "./Notices/CreateNotice.js";
 import { getNotices } from "./Notices/GetNotices.js";
+import { sendSummaryEmails } from "API/Notices/SendSummaryEmails.js";
+
 
 // Media
 import { bulkUpdate } from "./Media/BulkUpdate.js";
@@ -148,6 +150,22 @@ export default {
       };
       const errorResponse = Response.json(payload, { status: error.status || 500 });
       return withCors(errorResponse, request);
+    }
+  },
+  async scheduled(event, env, ctx) {
+    const cron = event.cron;
+    let frequency = null;
+
+    if (cron === "0 23 * * *") {
+      frequency = "summary_daily";
+    } else if (cron === "0 23 * * 5") {
+      frequency = "summary_weekly";
+    } else if (cron === "0 23 15 * *") {
+      frequency = "summary_monthly";
+    }
+
+    if (frequency) {
+      ctx.waitUntil(sendSummaryEmails(env, frequency));
     }
   },
 };
