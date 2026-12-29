@@ -101,6 +101,16 @@ const staticRoutes = {
   '/email-prefs': emailPrefs,
   '/send-email': sendEmail,
   '/get-notices': getNotices,
+  "/send-summary-emails": async (request, env) => {
+  const user = await getUser(request, env);
+  if (!user?.is_admin) {
+    return Response.json({ error: "Forbidden" }, { status: 403 });
+  }
+  const { frequency } = await request.json();
+  const result = await sendSummaryEmails(env, frequency || "summary_daily");
+  return Response.json({ success: true, ...result });
+},
+
 };
 
 export default {
