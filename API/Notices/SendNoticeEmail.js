@@ -90,7 +90,7 @@ function buildNoticeHtml(rawMessage, siteUrl, subject) {
         <a href="https://lunepusa.com/?email-dm">lunepusa.com/?email-dm</a>
       </p>
       <p style="font-size: 12px; color: #666; margin-top: 24px;">
-        Manage or turn off email notices anytime on your <a href="${escapeHtml(siteUrl)}/Profile">Profile page</a>.
+        Manage or turn off email notices anytime on your <a href="${escapeHtml(siteUrl)}/Profile#collapse-noticesettings">Profile page</a>.
       </p>
     </div>
   `;
