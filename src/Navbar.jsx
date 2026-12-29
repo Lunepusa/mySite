@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import "./styles.css";
 import { Link } from "react-router-dom";
 import headerimg from "./Images/Preview/headerimg.png";
+import { NoticeBadge } from "src/Profile/NoticeBadge.jsx";
+
 
 
 function Navbar() {
@@ -69,7 +71,9 @@ function Navbar() {
           </li>
 
           <li>
-            <Link to="/Profile">Profile</Link>
+            <Link to="/Profile">Profile
+            <NoticeBadge />
+            </Link>
           </li>
         </ul>
         </h2>
