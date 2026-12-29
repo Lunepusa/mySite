@@ -15,10 +15,8 @@ export function NoticeBadge() {
               background: "#ff4d4f",
               color: "#fff",
               borderRadius: "999px",
-              fontSize: "0.75em",
+              fontSize: "0.5em",
               lineHeight: 1,
-              marginLeft: "6px",
-              padding: "2px 6px",
               verticalAlign: "middle",
             }}
           
