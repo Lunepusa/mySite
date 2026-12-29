@@ -8,28 +8,25 @@ export function NoticeBadge() {
   if (!isLoggedIn || noticeCount <= 0) return null;
 
   return (
-    <div style={{
-        
-              background: "#ff4d4f",
-              borderRadius: "50%",
-              verticalAlign: "top",
-      aspectRatio:"1/1",
-      padding:"1%",
-            }}
-      >
+    
     <span
       aria-label={`${noticeCount} unread notice${noticeCount === 1 ? "" : "s"}`}
       style={{
+        
+              background: "#ff4d4f",
               color: "#fff",
+              borderRadius: "50%",
               fontSize: "0.6em",
-    
+              lineHeight: 1,
+        height: "1lh",
+        width:"1lh",
+              verticalAlign: "top",
             }}
           
       
     >
       {noticeCount > 99 ? "99+" : noticeCount}
     </span>
-    </div>
   );
 }
 
