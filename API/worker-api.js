@@ -108,7 +108,7 @@ const staticRoutes = {
   }
   const { frequency } = await request.json();
   const result = await sendSummaryEmails(env, frequency || "summary_daily");
-  return Response.json({ success: true, ...result });
+  return Response.json({ success: true }, { status: 200 });
 },
 
 };
