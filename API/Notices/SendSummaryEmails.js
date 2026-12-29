@@ -112,7 +112,7 @@ function buildSummaryHtml(userNotices, siteUrl, label) {
 
   return `
     <div style="font-family: Arial, sans-serif; color: #222; line-height: 1.5; max-width: 600px;">
-      <p style="margin: 0 0 14px 0;">Here is your ${escapeHtml(label)} summary of unread notices on LunePusa:</p>
+      <p style="margin: 0 0 14px 0;">Here is your ${escapeHtml(label)} summary of unread notices on LunePusa.com:</p>
       ${itemsHtml}
       <p style="margin: 24px 0 0 0;">
         LunePusa<br>
@@ -120,7 +120,7 @@ function buildSummaryHtml(userNotices, siteUrl, label) {
         <a href="https://lunepusa.com/?email-dm">lunepusa.com/?email-dm</a>
       </p>
       <p style="font-size: 12px; color: #666; margin-top: 24px;">
-        Manage or turn off email notices anytime on your <a href="${escapeHtml(siteUrl)}/Profile">Profile page</a>.
+        Manage or turn off email notices anytime on your <a href="${escapeHtml(siteUrl)}/Profile#collapse-noticesettings">Profile page</a>.
       </p>
     </div>
   `;
