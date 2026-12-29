@@ -450,7 +450,7 @@ const Profile = () => {
 
       {user ? (
         <>
-          <Collapse trigger={<h2>Notices <NoticeBadge /></h2>}>
+          <Collapse trigger={<h2>Notices<NoticeBadge /></h2>}>
                 <NoticeList />
               </Collapse>
 <Collapse trigger={<h2>Notice Settings</h2>}>
