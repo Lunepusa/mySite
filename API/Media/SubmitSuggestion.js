@@ -27,7 +27,7 @@ export async function submitSuggestion(request, env) {
     )
     .bind(tags, description, initialVoters)
     .run();
-
+  let noticeResult = null;
   const submitter = user ? user.username : "Guest";
     try {
       noticeResult = await sendNotice(env, {
